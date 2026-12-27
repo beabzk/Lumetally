@@ -75,7 +75,7 @@
 .dropdown-separator {
   height: 1px;
   margin: 4px 6px;
-  background: #454545;
+  background: var(--line-strong);
 }
 .menu-select[aria-expanded='true'] {
   border-color: #6586a7;

@@ -12,7 +12,7 @@
 .page-caption h2 {
   font-size: 20px;
   font-weight: 600;
-  color: #aaa;
+  color: var(--text-secondary);
 }
 .page-caption > span {
   color: #858585;
@@ -34,17 +34,17 @@ th {
   background: #2c2c2c;
   color: #929292;
   font-weight: 400;
-  border-bottom: 1px solid #454545;
+  border-bottom: 1px solid var(--line-strong);
   padding: 9px 12px;
   white-space: nowrap;
 }
 td {
   padding: 6px 12px;
-  border-bottom: 1px solid #303030;
+  border-bottom: 1px solid var(--line-soft);
   white-space: nowrap;
 }
 tbody tr:hover {
-  background: #303030;
+  background: var(--line-soft);
 }
 .table-sort {
   display: inline-flex;
@@ -78,7 +78,7 @@ tbody tr:hover {
   gap: 9px;
 }
 .empty-message {
-  color: #888;
+  color: var(--text-subtle);
   text-align: center;
   padding: 50px 20px;
 }

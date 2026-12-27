@@ -3,7 +3,7 @@
   max-width: calc(100vw - 40px);
   max-height: 85vh;
   padding: 0;
-  background: #2b2b2b;
+  background: var(--surface-raised);
   color: var(--text);
   border: 1px solid #666;
   border-radius: 4px;
@@ -21,7 +21,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  border-bottom: 1px solid #454545;
+  border-bottom: 1px solid var(--line-strong);
 }
 .dialog-title h2 {
   font-size: 15px;
@@ -43,7 +43,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #aaa;
+  color: var(--text-secondary);
 }
 .detail-totals strong {
   font-size: 18px;
@@ -61,7 +61,7 @@
   margin: 20px 0;
 }
 .dialog-body dt {
-  color: #999;
+  color: var(--text-tertiary);
 }
 .dialog-body dd {
   margin: 0;
@@ -71,7 +71,7 @@
 .dialog-body h3 {
   font-size: 14px;
   font-weight: 600;
-  color: #aaa;
+  color: var(--text-secondary);
   margin: 22px 0 12px;
 }
 .detail-hosts {
@@ -104,12 +104,12 @@
 }
 .detail-hosts p,
 .muted {
-  color: #888;
+  color: var(--text-subtle);
   font-size: 13px;
 }
 .dialog-footer {
   padding: 10px 15px;
-  background: #303030;
+  background: var(--line-soft);
   border-top: 1px solid #414141;
   display: flex;
   justify-content: flex-end;
@@ -121,7 +121,7 @@
   width: 440px;
   max-width: calc(100vw - 48px);
   padding: 24px;
-  background: #2b2b2b;
+  background: var(--surface-raised);
   color: var(--text);
   border: 1px solid #3f3f3f;
   border-radius: 8px;
@@ -136,12 +136,12 @@
 }
 .about-dialog h2 small {
   font-size: 14px;
-  color: #999;
+  color: var(--text-tertiary);
 }
 .about-dialog p {
   font-size: 14px;
   line-height: 1.6;
-  color: #aaa;
+  color: var(--text-secondary);
   margin-bottom: 15px;
 }
 .details-popup {
@@ -168,7 +168,7 @@
   gap: 7px;
   padding: 0 9px;
   background: #414141;
-  border-bottom: 1px solid #303030;
+  border-bottom: 1px solid var(--line-soft);
   border-radius: 7px 7px 0 0;
 }
 .popup-header h2 {
@@ -238,7 +238,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid #303030;
+  border-top: 1px solid var(--line-soft);
   margin-top: 11px;
   padding-top: 7px;
   color: rgba(255, 255, 255, 0.64);
@@ -345,7 +345,7 @@
   color: var(--blue);
 }
 .calendar-week button.selected {
-  background: #356ca3;
+  background: var(--list-selected);
   color: white;
 }
 .calendar-week button:hover:not(:disabled) {
@@ -357,7 +357,7 @@
   opacity: 1;
 }
 .calendar-fields {
-  border-top: 1px solid #303030;
+  border-top: 1px solid var(--line-soft);
   margin-top: 8px;
   padding: 8px 4px 0;
 }
@@ -377,7 +377,7 @@
   width: 196px;
   border: 1px solid #555;
   border-radius: 2px;
-  background: #2b2b2b;
+  background: var(--surface-raised);
   padding: 4px;
   font-size: 12px;
   color: var(--text);
@@ -399,6 +399,6 @@
   padding: 5px 14px;
 }
 .calendar-actions .primary {
-  border-color: #356ca3;
-  background: #356ca3;
+  border-color: var(--list-selected);
+  background: var(--list-selected);
 }

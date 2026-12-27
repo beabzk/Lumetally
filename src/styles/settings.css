@@ -16,10 +16,10 @@
 }
 .settings-page section > h2 {
   font-size: 16px;
-  color: #999;
+  color: var(--text-tertiary);
   font-weight: 600;
   padding-bottom: 9px;
-  border-bottom: 1px solid #454545;
+  border-bottom: 1px solid var(--line-strong);
 }
 .setting-row {
   display: flex;
@@ -27,7 +27,7 @@
   justify-content: space-between;
   gap: 24px;
   padding: 17px 0;
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--line);
 }
 .setting-row h3 {
   font-size: 14px;
@@ -36,7 +36,7 @@
 }
 .setting-row p {
   font-size: 13px;
-  color: #999;
+  color: var(--text-tertiary);
   line-height: 1.6;
   max-width: 700px;
 }
@@ -104,7 +104,7 @@
 .diagnostics > span {
   display: flex;
   justify-content: space-between;
-  color: #aaa;
+  color: var(--text-secondary);
 }
 .diagnostics b {
   color: #ddd;

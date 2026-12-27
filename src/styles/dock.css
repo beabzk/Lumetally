@@ -1,7 +1,7 @@
 .traffic-dock {
   flex-shrink: 0;
   background: var(--summary);
-  border-top: 1px solid #202020;
+  border-top: 1px solid var(--line-inset);
   padding: 0 24px;
 }
 .network-summary {
@@ -60,7 +60,7 @@
   stroke-width: 7;
 }
 .gauge-track {
-  stroke: #454545;
+  stroke: var(--line-strong);
 }
 .gauge-download {
   stroke: var(--down);
@@ -124,6 +124,6 @@
 }
 .network-unclassified {
   font-size: 11px;
-  color: #999;
+  color: var(--text-tertiary);
   margin-top: -8px;
 }

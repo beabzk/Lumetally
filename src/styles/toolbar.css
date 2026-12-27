@@ -49,7 +49,7 @@
   color: white;
 }
 .scope-label {
-  color: #999;
+  color: var(--text-tertiary);
   font-size: 12px;
 }
 .view-switch {

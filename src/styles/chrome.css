@@ -106,11 +106,9 @@
   min-width: 90px;
 }
 .main-tabs > button > svg {
-  color: #aaa;
-}
-.main-tabs > button > svg {
   width: 20px;
   height: 20px;
+  color: var(--text-secondary);
 }
 .main-tabs > button > span {
   max-width: 64px;

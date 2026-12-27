@@ -39,7 +39,7 @@
   font: inherit;
 }
 .column-sort > svg {
-  color: #888;
+  color: var(--text-subtle);
 }
 .column-sort:hover,
 .column-sort:hover > svg {
