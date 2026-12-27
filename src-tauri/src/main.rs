@@ -38,6 +38,9 @@ struct AppState {
     enrichment: Arc<enrichment::Enrichment>,
     workers: Mutex<Vec<std::thread::JoinHandle<()>>>,
 }
+struct BackdropState {
+    mica: bool,
+}
 
 fn require_window(window: &tauri::WebviewWindow, label: &str) -> Result<(), String> {
     if window.label() == label {
@@ -360,6 +363,30 @@ async fn notification_action(window: tauri::WebviewWindow, id: u64) -> Result<()
 }
 
 #[tauri::command]
+fn window_backdrop(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, BackdropState>,
+) -> Result<bool, String> {
+    require_window(&window, "main")?;
+    Ok(state.mica)
+}
+
+#[tauri::command]
+fn system_text_scale(window: tauri::WebviewWindow) -> Result<f64, String> {
+    require_window(&window, "main")?;
+    Ok(desktop::system_text_scale())
+}
+
+#[tauri::command]
+fn set_ui_scale(window: tauri::WebviewWindow, scale: f64) -> Result<(), String> {
+    require_window(&window, "main")?;
+    if !scale.is_finite() || !(0.75..=3.0).contains(&scale) {
+        return Err("Invalid interface scale.".into());
+    }
+    window.set_zoom(scale).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 fn set_close_to_tray(
     window: tauri::WebviewWindow,
     state: tauri::State<'_, desktop::DesktopState>,
@@ -455,6 +482,9 @@ fn main() {
             set_window_controls,
             set_close_to_tray,
             open_database_folder,
+            window_backdrop,
+            system_text_scale,
+            set_ui_scale,
             popup_menu::popup_menu
         ])
         .on_menu_event(popup_menu::on_menu_event)
@@ -476,6 +506,8 @@ fn main() {
                 workers: Mutex::new(Vec::new()),
             });
             app.manage(popup_menu::MenuState::default());
+            let mica = desktop::mica_supported();
+            app.manage(BackdropState { mica });
             desktop::install(app)?;
             // WebView2 can pump frontend IPC while another WebView is being
             // constructed. Register both managed states before building either.
@@ -491,6 +523,14 @@ fn main() {
                     app.state::<desktop::DesktopState>()
                         .chrome
                         .install(&window)?;
+                    if mica {
+                        let _ = window.set_effects(
+                            tauri::window::EffectsBuilder::new()
+                                .effect(tauri::window::Effect::Mica)
+                                .state(tauri::window::EffectState::Active)
+                                .build(),
+                        );
+                    }
                 }
             }
             *app.state::<AppState>()
@@ -551,6 +591,8 @@ mod tests {
             .find(|window| window["label"] == "main")
             .unwrap();
         assert_eq!(main["decorations"], false);
+        assert_eq!(main["shadow"], true);
+        assert_eq!(main["transparent"], true);
         let capability: serde_json::Value =
             serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
         assert_eq!(capability["windows"], serde_json::json!(["main"]));

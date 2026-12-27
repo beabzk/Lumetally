@@ -55,6 +55,74 @@ summary {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.dropdown-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 140px;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: min(360px, calc(100vh - 16px));
+  overflow-y: auto;
+  padding: 4px;
+  background: #2e2e2f;
+  color: var(--text);
+  border: 1px solid #4a4a4a;
+  border-radius: 8px;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.35);
+  outline: none;
+  font-size: 12px;
+  user-select: none;
+}
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text);
+}
+.dropdown-item:hover:not(:disabled),
+.dropdown-item[data-active='true']:not(:disabled) {
+  background: #414954;
+}
+.dropdown-item:disabled {
+  opacity: 1;
+  color: #777;
+}
+.dropdown-check {
+  display: inline-flex;
+  justify-content: center;
+  width: 16px;
+  flex-shrink: 0;
+  color: var(--blue);
+}
+.dropdown-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dropdown-accelerator {
+  margin-left: auto;
+  padding-left: 28px;
+  color: #9a9a9a;
+  font-size: 11px;
+}
+.dropdown-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: #454545;
+}
+.menu-select[aria-expanded='true'] {
+  border-color: #6586a7;
+}
+.app-menu[aria-expanded='true'] {
+  color: var(--blue);
+}
 dialog {
   user-select: none;
 }
@@ -2027,6 +2095,136 @@ tbody tr:hover {
   }
   .filtering .view-switch {
     left: 40%;
+  }
+}
+html.mica {
+  --canvas: rgba(38, 38, 38, 0.62);
+  --header: rgba(51, 51, 51, 0.68);
+  --summary: rgba(43, 43, 43, 0.62);
+  --list-dark: rgba(50, 50, 49, 0.72);
+  --list-light: rgba(57, 57, 56, 0.72);
+}
+.app-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: 340px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #1f1f1f;
+  color: var(--text);
+  border: 1px solid #4a4a4a;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  user-select: none;
+}
+.app-tooltip[hidden] {
+  display: none;
+}
+@media (forced-colors: active) {
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  html,
+  body {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .app-tooltip,
+  .dropdown-menu {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .dropdown-item[data-active='true']:not(:disabled),
+  .dropdown-item:hover:not(:disabled) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .dropdown-item:disabled,
+  .dropdown-accelerator {
+    color: GrayText;
+  }
+  .dropdown-check {
+    color: Highlight;
+  }
+  .dropdown-separator {
+    background: CanvasText;
+  }
+  button,
+  .menu-select,
+  .filter-search,
+  .search-field,
+  .switch,
+  .column-sort,
+  .table-sort,
+  .usage-hit,
+  .filter-table-row {
+    border-color: ButtonBorder;
+  }
+  .main-tabs > button.active,
+  .pill-button.active,
+  .view-switch > button.active,
+  .usage-row.selected > .usage-hit,
+  .connections-table tbody tr.selected,
+  .filter-table-row.selected,
+  .calendar-week button.selected,
+  .calendar-actions .primary,
+  .scale-popup input[type='checkbox']:checked,
+  .switch[aria-checked='true'],
+  .filter-chips > button {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .main-tabs > button.active > svg,
+  .view-switch > button.active > svg {
+    color: HighlightText;
+  }
+  .switch-thumb {
+    background: ButtonText;
+  }
+  .switch[aria-checked='true'] .switch-thumb {
+    background: HighlightText;
+  }
+  :focus-visible {
+    outline-color: Highlight !important;
+  }
+  .download-fill,
+  .download-area {
+    forced-color-adjust: none;
+    background: Highlight;
+    fill: Highlight;
+  }
+  .upload-fill,
+  .upload-area {
+    forced-color-adjust: none;
+    background: GrayText;
+    fill: GrayText;
+  }
+  .gauge-download {
+    forced-color-adjust: none;
+    stroke: Highlight;
+  }
+  .gauge-upload,
+  .gauge-track {
+    forced-color-adjust: none;
+    stroke: GrayText;
+  }
+  .download-line {
+    stroke: Highlight;
+  }
+  .upload-line {
+    stroke: GrayText;
+  }
+  .query-state {
+    background: Canvas;
+    color: CanvasText;
   }
 }
 @media (prefers-reduced-motion: reduce) {

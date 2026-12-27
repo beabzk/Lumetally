@@ -6,6 +6,7 @@ import { showNativeMenu } from '../lib/menu';
 import { copyText, tableCellsText, useRovingRows } from '../lib/roving';
 import { AppIcon, CountryFlag } from './AppIcon';
 import { DetailsPopup } from './DetailsPopup';
+import { Dropdown } from './Dropdown';
 
 export function AppDetails({
   app,
@@ -99,35 +100,33 @@ export function AppDetails({
             <span>
               {rows.length} current {rows.length === 1 ? 'connection' : 'connections'}
             </span>
-            <button
-              type="button"
-              className="popup-more-button"
-              aria-haspopup="menu"
-              onClick={(event) => {
-                const rect = event.currentTarget.getBoundingClientRect();
-                void showNativeMenu(
-                  [
-                    { id: 'filter', label: 'Filter this app' },
-                    {
-                      id: 'copy',
-                      label: copied ? 'Copied' : 'Copy executable path',
-                      enabled: !!app.path,
-                    },
-                  ],
-                  { x: rect.left, y: rect.bottom + 2 },
-                ).then((action) => {
-                  if (action === 'filter') filter();
-                  else if (action === 'copy' && app.path) {
-                    void navigator.clipboard
-                      .writeText(app.path)
-                      .then(() => setCopied(true))
-                      .catch(() => setCopied(false));
-                  }
-                });
+            <Dropdown
+              triggerClassName="popup-more-button"
+              triggerAriaLabel="More"
+              align="end"
+              triggerContent={
+                <>
+                  More <ChevronDown size={11} />
+                </>
+              }
+              items={[
+                { id: 'filter', label: 'Filter this app' },
+                {
+                  id: 'copy',
+                  label: copied ? 'Copied' : 'Copy executable path',
+                  enabled: !!app.path,
+                },
+              ]}
+              onSelect={(action) => {
+                if (action === 'filter') filter();
+                else if (action === 'copy' && app.path) {
+                  void navigator.clipboard
+                    .writeText(app.path)
+                    .then(() => setCopied(true))
+                    .catch(() => setCopied(false));
+                }
               }}
-            >
-              More <ChevronDown size={11} />
-            </button>
+            />
           </footer>
         </section>
       )}

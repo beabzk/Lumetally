@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { withCollector } from './fixtures';
-import { chooseOption, expectValue, lastMenuRequest } from './helpers';
+import { chooseOption, expectValue } from './helpers';
 import pkg from '../../package.json' with { type: 'json' };
 
 test('starts with the compact four-column monitor and honest offline state', async ({ page }) => {
@@ -65,8 +65,8 @@ test('observed ranges include a real custom calendar without changing the range 
   await withCollector(page);
   await page.goto('/');
   await page.getByLabel('Time range', { exact: true }).click();
-  const rangeMenu = await lastMenuRequest(page);
-  expect(rangeMenu?.items.map((item) => item.label)).toEqual([
+  const rangeMenu = page.getByRole('menu', { name: 'Time range' });
+  await expect(rangeMenu.getByRole('menuitemradio')).toHaveText([
     '5 Minutes',
     '3 Hours',
     '24 Hours',
@@ -78,7 +78,9 @@ test('observed ranges include a real custom calendar without changing the range 
     'Unlimited',
     'Custom',
   ]);
-  expect(rangeMenu?.items.filter((item) => item.checked).map((item) => item.label)).toEqual(['5 Minutes']);
+  await expect(rangeMenu.getByRole('menuitemradio', { checked: true })).toHaveText('5 Minutes');
+  await page.keyboard.press('Escape');
+  await expect(rangeMenu).toHaveCount(0);
   await chooseOption(page, 'Time range', 'custom');
   const picker = page.getByRole('dialog', { name: 'Custom interval', exact: true });
   await expect(picker.getByRole('grid', { name: 'Calendar', exact: true })).toBeVisible();

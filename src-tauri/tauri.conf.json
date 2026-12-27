@@ -21,6 +21,8 @@
         "minHeight": 600,
         "center": true,
         "browserAcceleratorKeys": false,
+        "transparent": true,
+        "shadow": true,
         "decorations": false,
         "backgroundColor": "#262626",
         "theme": "Dark"

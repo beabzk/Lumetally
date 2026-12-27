@@ -22,8 +22,8 @@ export async function menuRequests(page: Page) {
 }
 
 export async function chooseOption(page: Page, label: string, value: string) {
-  await chooseNextMenu(page, value);
   await page.getByLabel(label, { exact: true }).click();
+  await page.locator(`.dropdown-menu [data-value="${value}"]`).click();
 }
 
 export async function expectValue(page: Page, label: string, value: string) {

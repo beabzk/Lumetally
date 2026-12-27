@@ -37,6 +37,76 @@ impl DesktopState {
     }
 }
 
+pub fn mica_supported() -> bool {
+    #[cfg(windows)]
+    {
+        use std::ffi::OsString;
+        use std::os::windows::ffi::OsStringExt;
+        use windows::core::w;
+        use windows::Win32::Foundation::ERROR_SUCCESS;
+        use windows::Win32::System::Registry::{RegGetValueW, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ};
+        let mut buffer = [0u16; 32];
+        let mut size = (buffer.len() * 2) as u32;
+        let result = unsafe {
+            RegGetValueW(
+                HKEY_LOCAL_MACHINE,
+                w!("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion"),
+                w!("CurrentBuildNumber"),
+                RRF_RT_REG_SZ,
+                None,
+                Some(buffer.as_mut_ptr().cast()),
+                Some(&mut size),
+            )
+        };
+        if result != ERROR_SUCCESS {
+            return false;
+        }
+        let length = (size as usize / 2).saturating_sub(1).min(buffer.len());
+        let build = OsString::from_wide(&buffer[..length])
+            .to_string_lossy()
+            .into_owned();
+        build
+            .trim()
+            .parse::<u32>()
+            .is_ok_and(|build| build >= 22000)
+    }
+    #[cfg(not(windows))]
+    {
+        false
+    }
+}
+
+pub fn system_text_scale() -> f64 {
+    #[cfg(windows)]
+    {
+        use windows::core::w;
+        use windows::Win32::Foundation::ERROR_SUCCESS;
+        use windows::Win32::System::Registry::{RegGetValueW, HKEY_CURRENT_USER, RRF_RT_REG_DWORD};
+        let mut value: u32 = 100;
+        let mut size = std::mem::size_of::<u32>() as u32;
+        let result = unsafe {
+            RegGetValueW(
+                HKEY_CURRENT_USER,
+                w!("Software\\Microsoft\\Accessibility"),
+                w!("TextScaleFactor"),
+                RRF_RT_REG_DWORD,
+                None,
+                Some((&mut value as *mut u32).cast()),
+                Some(&mut size),
+            )
+        };
+        if result == ERROR_SUCCESS {
+            (f64::from(value) / 100.0).clamp(1.0, 2.25)
+        } else {
+            1.0
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        1.0
+    }
+}
+
 pub fn install(app: &tauri::App) -> anyhow::Result<()> {
     let tray = NativeTray::install(app)?;
     app.manage(DesktopState {

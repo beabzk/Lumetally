@@ -12,6 +12,9 @@ Automated tests cover accounting, history, DNS helpers, state/geometry logic and
 
 - Drag the integrated title bar; check minimize, maximize/restore, Windows snap, resizing and the 900×600 minimum at 125% display scaling. A maximize press released outside its button must cancel rather than toggle.
 - Close the window; confirm Lumetally lowers to the tray and keeps monitoring in the background.
+- Turn off Settings > Close button minimizes to tray, close the window, and confirm Lumetally quits cleanly (including the collector); turn it back on and confirm close-to-tray resumes.
+- Resize, move and maximize the window, quit, and relaunch; confirm size, position and maximized state are restored. On first run confirm the window is centered.
+- On Windows 11 confirm the Mica backdrop shows through the translucent surfaces; on Windows 10 (or when Mica is unavailable) confirm the solid dark background renders without transparency artifacts, and confirm DWM shadow and rounded corners.
 - Left-click the tray icon to restore the window; right-click for status, Open, Start/Stop monitoring, Settings and Quit Lumetally.
 - Confirm single-instance restoration (launching again focuses the existing window).
 - Quit from the tray and confirm both the desktop app and collector processes exit.
@@ -40,6 +43,11 @@ Automated tests cover accounting, history, DNS helpers, state/geometry logic and
 - Drag overview handles and use arrow/Home/End keys; reset selection; compare the broader overview with the detailed graph and hover inside a genuine gap.
 - Pause the view, change filters/ranges and toggle monitoring from the tray; confirm the selected interval stays anchored while collection continues.
 - Confirm totals, WAN/LAN bars and timeline selection remain available in the lower dock; diagnostics are in Settings and version/About dialog is reachable.
+- Confirm row context menus and text-field Cut/Copy/Paste use native Windows menus, while the app menu and select-style controls (time range, filters, retention, interface scale, graph scale) use app-styled dropdowns with check marks and accelerators.
+- Navigate usage columns, filter rows, Connections and detail tables with the keyboard (arrows, Home/End, PageUp/PageDown, Enter, Ctrl+C, Shift+F10). Select and sort Connections rows; confirm Ctrl+E exports, Ctrl+F focuses search, Ctrl+, opens Settings, F1 opens About, Space pauses, and Escape closes transient UI without clearing filters.
+- Hover and keyboard-focus controls with tooltips; confirm themed tooltips appear inside the window and titles return when leaving.
+- Change Windows Settings > Accessibility > Text size while Lumetally uses the default Interface scale (Match Windows); return focus to Lumetally and confirm the interface rescales to the detected percentage. Then choose a manual 100/115/130/150% scale, confirm it overrides the system scale, applies immediately and persists after relaunch without breaking the 900x600 layout.
+- Enable a Windows Contrast theme (forced colors) and confirm system colors, selection highlights, progress bars and focus outlines remain legible.
 
 ## Export and notifications
 

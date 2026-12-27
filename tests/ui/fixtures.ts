@@ -18,6 +18,7 @@ export async function withCollector(page: Page, label = 'main') {
         __captureRevision: number;
         __exportResult: string | null;
         __notification: unknown;
+        __systemTextScale: number;
         __menuChoice: string | null;
         __menuRequests: {
           token: string;
@@ -50,6 +51,7 @@ export async function withCollector(page: Page, label = 'main') {
       root.__captureRevision = 1;
       root.__exportResult = 'C:\\Exports\\lumetally.csv';
       root.__notification = null;
+      root.__systemTextScale = 1;
       root.__menuChoice = null;
       root.__menuRequests = [];
       root.__emit = (event, payload) => {
@@ -162,6 +164,8 @@ export async function withCollector(page: Page, label = 'main') {
             return;
           }
           if (command === 'get_app_icon') return null;
+          if (command === 'window_backdrop') return false;
+          if (command === 'system_text_scale') return root.__systemTextScale;
           if (command === 'popup_menu') {
             const request = {
               token: String(args.token),
@@ -197,6 +201,7 @@ export async function withCollector(page: Page, label = 'main') {
               'set_window_controls',
               'set_close_to_tray',
               'open_database_folder',
+              'set_ui_scale',
               'notification_ready',
               'dismiss_notification',
               'notification_action',

@@ -226,6 +226,26 @@ export async function setCloseToTray(enabled: boolean) {
 export async function openDatabaseFolder() {
   if (desktop) await invoke('open_database_folder');
 }
+export async function windowBackdrop() {
+  if (!desktop) return false;
+  try {
+    return await invoke<boolean>('window_backdrop');
+  } catch {
+    return false;
+  }
+}
+export async function systemTextScale() {
+  if (!desktop) return 1;
+  try {
+    const scale = await invoke<number>('system_text_scale');
+    return Number.isFinite(scale) ? scale : 1;
+  } catch {
+    return 1;
+  }
+}
+export async function setUiScale(scale: number) {
+  if (desktop) await invoke('set_ui_scale', { scale });
+}
 
 export async function exportCsv(
   range: Range,

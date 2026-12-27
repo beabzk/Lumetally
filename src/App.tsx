@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AppDetails } from './components/AppDetails';
 import { ConnectionsTable } from './components/ConnectionsTable';
+import { Dropdown } from './components/Dropdown';
 import { MenuSelect } from './components/MenuSelect';
 import { TrafficFilters } from './components/TrafficFilters';
 import { HostDetails } from './components/HostDetails';
@@ -27,7 +28,6 @@ import { AboutDialog } from './components/AboutDialog';
 import { RangeControl } from './components/RangeControl';
 import { WindowControls } from './components/WindowControls';
 import { reportDesktopError } from './lib/desktop';
-import { showNativeMenu } from './lib/menu';
 import { formatBytes, groupApps } from './lib/traffic';
 import {
   appKey,
@@ -45,9 +45,12 @@ import {
   openDatabaseFolder,
   setCloseToTray,
   setRetention,
+  setUiScale,
   startCollector,
   stopCollector,
+  systemTextScale,
   useMonitor,
+  windowBackdrop,
 } from './lib/backend';
 import type { AppGroup, Range, TimeSelection, TimeWindow } from './lib/types';
 
@@ -60,6 +63,12 @@ const tabs = [
   { id: 'history', label: 'Usage History', icon: History },
   { id: 'settings', label: 'Settings', icon: Settings2 },
 ] as const;
+const manualUiScales = [
+  { value: '1', label: '100%' },
+  { value: '1.15', label: '115%' },
+  { value: '1.3', label: '130%' },
+  { value: '1.5', label: '150%' },
+];
 
 export default function App() {
   const [page, setPage] = useState<Page>('monitor');
@@ -83,6 +92,15 @@ export default function App() {
     }
   });
   const [copiedPath, setCopiedPath] = useState(false);
+  const [uiScale, setUiScaleState] = useState(() => {
+    try {
+      const stored = window.localStorage.getItem('lumetally.uiScale');
+      return stored === 'auto' || manualUiScales.some((option) => option.value === stored) ? stored! : 'auto';
+    } catch {
+      return 'auto';
+    }
+  });
+  const [systemScale, setSystemScale] = useState<number | null>(null);
   const monitor = useMonitor(range, pausedAt, selection, filters, period);
   const captureDisabled =
     !desktop || busy || monitor.captureStatus === 'starting' || monitor.captureStatus === 'stopping';
@@ -148,6 +166,39 @@ export default function App() {
     if (!desktop) return;
     void setCloseToTray(closeToTray).catch((error) => void reportDesktopError('settings', error));
   }, [closeToTray]);
+
+  useEffect(() => {
+    if (!desktop) return;
+    let cancelled = false;
+    function refresh() {
+      void systemTextScale().then((scale) => {
+        if (!cancelled) setSystemScale(scale);
+      });
+    }
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+
+  const effectiveScale = uiScale === 'auto' ? systemScale : Number(uiScale);
+  useEffect(() => {
+    if (!desktop || effectiveScale === null) return;
+    void setUiScale(effectiveScale).catch((error) => void reportDesktopError('settings', error));
+  }, [effectiveScale]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void windowBackdrop().then((enabled) => {
+      if (!cancelled && enabled) document.documentElement.classList.add('mica');
+    });
+    return () => {
+      cancelled = true;
+      document.documentElement.classList.remove('mica');
+    };
+  }, []);
 
   useEffect(() => {
     if (!copiedPath) return;
@@ -331,42 +382,46 @@ export default function App() {
       void reportDesktopError('settings', error);
     }
   }
+  function changeUiScale(value: string) {
+    setUiScaleState(value);
+    try {
+      window.localStorage.setItem('lumetally.uiScale', value);
+    } catch {
+      // Persistence is best-effort in restricted webviews.
+    }
+  }
 
   return (
     <div className="desktop-shell">
       <header className="app-header">
         <WindowControls />
-        <button
-          type="button"
-          className="app-menu"
-          aria-label="Application menu"
-          aria-haspopup="menu"
-          onClick={(event) => {
-            const rect = event.currentTarget.getBoundingClientRect();
-            void showNativeMenu(
-              [
-                {
-                  id: 'capture',
-                  label: monitor.connected ? 'Stop monitoring' : 'Start monitoring',
-                  enabled: !captureDisabled,
-                },
-                { type: 'separator' },
-                { id: 'settings', label: 'Settings', accelerator: 'Ctrl+,' },
-                { id: 'about', label: 'About Lumetally', accelerator: 'F1' },
-              ],
-              { x: rect.left, y: rect.bottom + 2 },
-            ).then((action) => {
-              if (action === 'capture') void capture();
-              else if (action === 'settings') navigate('settings');
-              else if (action === 'about') setAbout(true);
-            });
+        <Dropdown
+          triggerClassName="app-menu"
+          triggerAriaLabel="Application menu"
+          triggerContent={
+            <>
+              <span className="app-menu-title">
+                Lumetally <ChevronDown size={11} />
+              </span>
+              <small>NETWORK MONITOR</small>
+            </>
+          }
+          items={[
+            {
+              id: 'capture',
+              label: monitor.connected ? 'Stop monitoring' : 'Start monitoring',
+              enabled: !captureDisabled,
+            },
+            { separator: true },
+            { id: 'settings', label: 'Settings', accelerator: 'Ctrl+,' },
+            { id: 'about', label: 'About Lumetally', accelerator: 'F1' },
+          ]}
+          onSelect={(action) => {
+            if (action === 'capture') void capture();
+            else if (action === 'settings') navigate('settings');
+            else if (action === 'about') setAbout(true);
           }}
-        >
-          <span className="app-menu-title">
-            Lumetally <ChevronDown size={11} />
-          </span>
-          <small>NETWORK MONITOR</small>
-        </button>
+        />
         <nav className="main-tabs" aria-label="Main navigation">
           {tabs.map((tab) => (
             <button
@@ -626,6 +681,24 @@ export default function App() {
                     >
                       <span className="switch-thumb" />
                     </button>
+                  </div>
+                </section>
+                <section>
+                  <h2>Appearance</h2>
+                  <div className="setting-row">
+                    <div>
+                      <h3>Interface scale</h3>
+                      <p>Scale text and controls in this window for large or high-density displays.</p>
+                    </div>
+                    <MenuSelect
+                      label="Interface scale"
+                      value={uiScale}
+                      options={[
+                        { value: 'auto', label: `Match Windows (${Math.round((systemScale ?? 1) * 100)}%)` },
+                        ...manualUiScales,
+                      ]}
+                      onChange={changeUiScale}
+                    />
                   </div>
                 </section>
                 <section>

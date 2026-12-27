@@ -20,28 +20,73 @@ async function menuRequests(page: Page) {
   return page.evaluate(() => (window as unknown as { __menuRequests: MenuRequest[] }).__menuRequests);
 }
 
-test('application menu opens a native popup and navigates', async ({ page }) => {
+test('application menu opens a themed dropdown and navigates', async ({ page }) => {
   await withCollector(page);
   await page.goto('/');
-  await chooseNextMenu(page, 'settings');
   await page.getByRole('button', { name: 'Application menu', exact: true }).click();
+  const menu = page.getByRole('menu', { name: 'Application menu' });
+  await expect(menu.getByRole('menuitem')).toHaveCount(3);
+  await expect(menu.getByRole('menuitem').nth(0)).toHaveText('Stop monitoring');
+  await expect(menu.getByRole('menuitem', { name: 'Settings', exact: true })).toHaveText('SettingsCtrl+,');
+  await expect(menu.getByRole('menuitem', { name: 'About Lumetally', exact: true })).toHaveText('About LumetallyF1');
+  await expect(menu.getByRole('separator')).toHaveCount(1);
+  expect((await menuRequests(page)).length).toBe(0);
+  await menu.getByRole('menuitem', { name: 'Settings', exact: true }).click();
+  await expect(menu).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
-  const [request] = await menuRequests(page);
-  expect(request.items.map((item) => item.label)).toEqual([
-    'Stop monitoring',
-    undefined,
-    'Settings',
-    'About Lumetally',
-  ]);
-  expect(request.items[0]).toMatchObject({ type: 'item', id: 'capture', enabled: true });
-  expect(request.items[1]).toEqual({ type: 'separator' });
-  expect(request.items[2]).toMatchObject({ label: 'Settings', accelerator: 'Ctrl+,' });
-  expect(request.items[3]).toMatchObject({ label: 'About Lumetally', accelerator: 'F1' });
-  expect(request.y).toBeGreaterThan(20);
 
-  await chooseNextMenu(page, 'about');
   await page.getByRole('button', { name: 'Application menu', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'About Lumetally', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText(pkg.version);
+});
+
+test('app-styled dropdowns support keyboard navigation, light dismiss and positioning', async ({ page }) => {
+  await withCollector(page);
+  await page.goto('/');
+  const trigger = page.getByLabel('Time range', { exact: true });
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  const menu = page.getByRole('menu', { name: 'Time range' });
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole('menuitemradio', { name: '5 Minutes', exact: true })).toHaveAttribute(
+    'data-active',
+    'true',
+  );
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('menuitemradio', { name: '24 Hours', exact: true })).toHaveAttribute(
+    'data-active',
+    'true',
+  );
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveCount(0);
+  await expect(trigger).toHaveAttribute('data-value', 'day');
+  await expect(trigger).toBeFocused();
+  const bounds = await page.evaluate(() => ({
+    trigger: document.querySelector('.time-range')!.getBoundingClientRect().toJSON(),
+    value: document.querySelector('.time-range')!.getAttribute('data-value'),
+  }));
+  expect(bounds.value).toBe('day');
+
+  await trigger.click();
+  const openMenu = page.getByRole('menu', { name: 'Time range' });
+  await expect(openMenu).toBeVisible();
+  const geometry = await page.evaluate(() => ({
+    trigger: document.querySelector('.time-range')!.getBoundingClientRect().toJSON(),
+    menu: document.querySelector('.dropdown-menu')!.getBoundingClientRect().toJSON(),
+    background: getComputedStyle(document.querySelector('.dropdown-menu')!).backgroundColor,
+  }));
+  expect(geometry.menu.top).toBeGreaterThanOrEqual(geometry.trigger.bottom);
+  expect(geometry.menu.right).toBeLessThanOrEqual(1440);
+  expect(geometry.background).not.toBe('rgba(0, 0, 0, 0)');
+  await page.mouse.click(600, 300);
+  await expect(openMenu).toHaveCount(0);
+
+  await trigger.click();
+  await expect(page.getByRole('menu', { name: 'Time range' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu', { name: 'Time range' })).toHaveCount(0);
+  await expect(trigger).toBeFocused();
 });
 
 test('row context menu opens a native popup for filtering and details', async ({ page }) => {
@@ -89,23 +134,21 @@ test('details popups are non-modal, switch rows and dismiss outside or with Esca
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('application details More menu uses a native popup', async ({ page }) => {
+test('application details More menu uses a themed dropdown', async ({ page }) => {
   await withCollector(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'View Atlas Browser details', exact: true }).click();
   const dialog = page.getByRole('dialog');
-  await chooseNextMenu(page, 'filter');
   await dialog.getByRole('button', { name: 'More', exact: true }).click();
+  const menu = page.getByRole('menu', { name: 'More' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['Filter this app', 'Copy executable path']);
+  await menu.getByRole('menuitem', { name: 'Filter this app', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Filter by Atlas Browser', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  const request = (await menuRequests(page)).at(-1)!;
-  expect(request.items).toEqual([
-    { type: 'item', id: 'filter', label: 'Filter this app' },
-    { type: 'item', id: 'copy', label: 'Copy executable path', enabled: true },
-  ]);
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect((await menuRequests(page)).length).toBe(0);
 });
 
 test('About ignores backdrop clicks and closes with Escape', async ({ page }) => {
