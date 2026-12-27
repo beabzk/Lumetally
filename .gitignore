@@ -1,0 +1,17 @@
+node_modules/
+dist/
+target/
+src-tauri/binaries/
+*.log
+pnpm-debug.log*
+*.tsbuildinfo
+data/*.mmdb
+*.db
+*.db-shm
+*.db-wal
+test-results/
+playwright-report/
+.DS_Store
+.vscode/
+.idea/
+.vs/

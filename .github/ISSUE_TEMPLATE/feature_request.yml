@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest an improvement or new capability for Lumetally
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe your use case or the limitation you hit.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: What should Lumetally do? Mockups or examples are welcome (with synthetic data only).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Project constraints
+      description: Lumetally is local-first and does not capture packet payloads or add telemetry.
+      options:
+        - label: This request can be implemented without packet-payload capture, telemetry or a cloud account.

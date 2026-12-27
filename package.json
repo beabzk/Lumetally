@@ -1,0 +1,61 @@
+{
+  "name": "lumetally",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "description": "Local-first network monitoring for Windows",
+  "homepage": "https://lumetally.beabzk.et/",
+  "license": "MIT",
+  "author": "Beabfekad Zikie",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beabzk/Lumetally.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc -b && vite build",
+    "desktop": "tauri dev",
+    "desktop:build": "pnpm run data:prepare && node scripts/prepare-collector.mjs && tauri build",
+    "data:prepare": "node scripts/prepare-geodata.mjs",
+    "collector:build": "node scripts/prepare-collector.mjs --debug",
+    "test": "vitest run",
+    "test:ui": "playwright test",
+    "test:rust": "cargo test -p lumetally-core",
+    "check": "tsc -b",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "version:set": "node scripts/version.mjs set",
+    "version:bump": "node scripts/version.mjs bump",
+    "version:tag": "node scripts/version.mjs tag",
+    "version:notes": "node scripts/version.mjs notes",
+    "version:check": "node scripts/version.mjs check"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@fontsource/roboto": "^5.3.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "flag-icons": "^7.9.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "vitest": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "packageManager": "pnpm@12.23.0"
+}
