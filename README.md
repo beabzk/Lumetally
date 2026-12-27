@@ -45,6 +45,19 @@ Click **Start monitoring** and approve the Windows administrator prompt. The des
 - Status-aware tray icon with overall live download/upload rates and background monitoring.
 - Capture diagnostics (dropped/unparsed events, lost buffers, unattributed bytes) in **Settings** and version information in **About**.
 
+## Screenshots
+
+<table width="100%">
+  <tr>
+    <td width="50%"><img src="docs/screenshots/traffic-monitor.png" alt="Lumetally Traffic Monitor showing synthetic traffic data" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/traffic-graph.png" alt="Traffic graph view with synthetic data" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/filter-pane.png" alt="Filter pane with synthetic traffic data" width="100%"></td>
+    <td width="50%"><img src="docs/screenshots/app-details.png" alt="Anchored application details popup with synthetic data" width="100%"></td>
+  </tr>
+</table>
+
 ## Privacy and security
 
 - **Local by default.** Usage history is stored in `%LOCALAPPDATA%\dev.lumetally.desktop\traffic.db` on this computer. There is no account, telemetry, cloud service or automatic update check.
