@@ -58,10 +58,13 @@ fn pipe_exists() -> Result<bool> {
     if unsafe { WaitNamedPipeW(PCWSTR(pipe.as_ptr()), 1) }.as_bool() {
         return Ok(true);
     }
-    match unsafe { GetLastError() } {
+    let error = unsafe { GetLastError() };
+    match error {
         ERROR_FILE_NOT_FOUND | ERROR_PATH_NOT_FOUND => Ok(false),
         ERROR_SEM_TIMEOUT | ERROR_PIPE_BUSY => Ok(true),
-        _ => Err(windows::core::Error::from_win32().into()),
+        _ => Err(
+            windows::core::Error::from_hresult(windows::core::HRESULT::from_win32(error.0)).into(),
+        ),
     }
 }
 
