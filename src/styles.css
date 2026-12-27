@@ -14,8 +14,16 @@ body {
   background: var(--canvas);
   color: var(--text);
   font:
-    10.4px 'Roboto',
+    12px 'Segoe UI Variable Text',
+    'Segoe UI Variable',
+    'Segoe UI',
     sans-serif;
+  user-select: none;
+  cursor: default;
+}
+h1,
+h2 {
+  font-family: 'Segoe UI Variable Display', 'Segoe UI Variable', 'Segoe UI', sans-serif;
 }
 button,
 input,
@@ -23,12 +31,22 @@ select {
   font: inherit;
   color: inherit;
 }
-button {
-  cursor: pointer;
-}
 button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+summary {
+  cursor: default;
+}
+input,
+textarea,
+.database-path,
+.dialog-body dd,
+.popup-info dd {
+  user-select: text;
+}
+img {
+  -webkit-user-drag: none;
 }
 button {
   border: 0;
@@ -36,13 +54,11 @@ button {
 }
 button:focus-visible,
 summary:focus-visible,
-a:focus-visible {
-  outline: 1px solid var(--blue);
-  outline-offset: 2px;
-}
+a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 1px solid var(--blue);
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
 }
 h1,
 h2,
@@ -53,39 +69,12 @@ p {
 svg {
   flex-shrink: 0;
 }
-::selection {
-  background: #366184;
-}
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-thumb {
-  background: #565656;
-  border: 2px solid var(--canvas);
-  border-radius: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
 .desktop-shell {
   height: 100%;
   display: flex;
   flex-direction: column;
   min-width: 0;
   position: relative;
-}
-.skip-link {
-  position: fixed;
-  left: 8px;
-  top: -60px;
-  z-index: 100;
-  background: var(--blue);
-  color: white;
-  padding: 8px;
-}
-.skip-link:focus {
-  top: 8px;
 }
 .app-header {
   height: var(--header-height);
@@ -149,10 +138,9 @@ svg {
   z-index: 20;
 }
 .app-menu summary {
-  font-size: 12.8px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 18px;
   list-style: none;
-  cursor: pointer;
   user-select: none;
 }
 .app-menu summary > svg {
@@ -161,15 +149,16 @@ svg {
 }
 .app-menu small {
   display: block;
-  font-size: 9px;
-  letter-spacing: 1px;
+  font-size: 11px;
+  line-height: 13px;
+  letter-spacing: 0.8px;
   color: #a2a2a2;
 }
 .menu-popup {
-  width: 210px;
+  width: 220px;
   position: absolute;
   left: 0;
-  top: 39px;
+  top: 42px;
   background: #363636;
   border: 1px solid #555;
   box-shadow: 0 5px 16px #0005;
@@ -196,7 +185,7 @@ svg {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 10px;
+  padding: 4px 10px;
   border-radius: 12px;
   color: var(--text);
   min-width: 90px;
@@ -209,9 +198,9 @@ svg {
   height: 20px;
 }
 .main-tabs > button > span {
-  max-width: 60px;
+  max-width: 64px;
   text-align: left;
-  line-height: 12px;
+  line-height: 15px;
 }
 .main-tabs > button:first-child {
   min-width: 84px;
@@ -219,7 +208,7 @@ svg {
   padding-right: 8px;
 }
 .main-tabs > button:first-child > span {
-  max-width: 40px;
+  max-width: 44px;
 }
 .main-tabs > button.active {
   background: #373b46;
@@ -279,7 +268,7 @@ svg {
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  font-size: 11.2px;
+  font-size: 12px;
 }
 .pill-button:hover,
 .icon-button.round:hover,
@@ -303,7 +292,7 @@ svg {
 }
 .scope-label {
   color: #999;
-  font-size: 11px;
+  font-size: 12px;
 }
 .view-switch {
   position: absolute;
@@ -358,7 +347,7 @@ svg {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10.4px;
+  font-size: 12px;
   color: #a7a7a7;
   padding: 5px 3px;
 }
@@ -372,13 +361,18 @@ svg {
   padding: 0 10px 0 14px;
   gap: 9px;
 }
+.time-range:focus-within {
+  border-color: var(--blue);
+}
 .time-range select {
   appearance: none;
   border: 0;
   background: transparent;
-  cursor: pointer;
   outline: none;
   min-width: 80px;
+}
+.time-range select:focus-visible {
+  outline: none;
 }
 .time-range option {
   background: #393939;
@@ -416,14 +410,13 @@ svg {
 .filter-controls select {
   appearance: auto;
   min-width: 0;
-  max-width: 100px;
-  height: 24px;
+  max-width: 112px;
+  height: 28px;
   background: var(--canvas);
   border: 1px solid #444;
   border-radius: 16px;
   padding: 0 7px;
-  font-size: 10.4px;
-  cursor: pointer;
+  font-size: 12px;
 }
 .filter-controls .direction-select {
   width: 57px;
@@ -444,11 +437,11 @@ svg {
   align-items: center;
 }
 .filter-table-heading {
-  height: 20px;
+  height: 22px;
   padding: 0 9px;
   color: var(--muted);
   background: #333;
-  font-size: 9px;
+  font-size: 11px;
   flex-shrink: 0;
 }
 .filter-table-heading > span {
@@ -465,19 +458,19 @@ svg {
   background: repeating-linear-gradient(
     to bottom,
     var(--list-dark) 0,
-    var(--list-dark) 25px,
-    var(--list-light) 25px,
-    var(--list-light) 50px
+    var(--list-dark) 26.4px,
+    var(--list-light) 26.4px,
+    var(--list-light) 52.8px
   );
 }
 .filter-table-row {
   width: 100%;
-  height: 25px;
+  height: 26.4px;
   text-align: left;
   padding: 0 8px;
   background: var(--list-dark);
   color: var(--text);
-  font-size: 10.4px;
+  font-size: 12px;
 }
 .filter-table-row:nth-child(even) {
   background: var(--list-light);
@@ -497,7 +490,7 @@ svg {
   text-align: right;
   font-weight: 400;
   color: rgba(255, 255, 255, 0.76);
-  font-size: 10px;
+  font-size: 11px;
   white-space: nowrap;
 }
 .filter-table-row.selected b {
@@ -507,7 +500,7 @@ svg {
   color: #bbddf1;
 }
 .filter-search {
-  height: 28px;
+  height: 30px;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -518,13 +511,16 @@ svg {
   border-radius: 3px;
   flex-shrink: 0;
 }
+.filter-search:focus-within {
+  border-color: var(--blue);
+}
 .filter-search input {
   background: none;
   border: 0;
   outline: none;
   width: 100%;
   min-width: 0;
-  font-size: 10.4px;
+  font-size: 12px;
 }
 .filter-search kbd {
   color: var(--muted);
@@ -534,10 +530,10 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 25px;
+  min-height: 27px;
   padding: 3px 8px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 .filter-footer button {
   color: #bbd8f5;
@@ -561,24 +557,27 @@ svg {
   gap: 8px;
   border: 1px solid #666;
   background: #202020;
-  height: 31px;
+  height: 32px;
   padding: 0 9px;
   width: 430px;
   max-width: 70%;
+}
+.search-field:focus-within {
+  border-color: var(--blue);
 }
 .search-field input {
   width: 100%;
   border: 0;
   background: none;
   outline: none;
-  font-size: 12px;
+  font-size: 13px;
 }
 .search-field kbd {
   color: #aaa;
   font-size: 11px;
 }
 .filter-panel > span {
-  font-size: 11px;
+  font-size: 12px;
   color: #999;
 }
 .filter-panel > .icon-button {
@@ -600,7 +599,7 @@ svg {
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 11px;
+  font-size: 12px;
   max-width: 350px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -654,12 +653,12 @@ main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 23.2px;
+  height: 26.4px;
   flex-shrink: 0;
 }
 .column-heading h2 {
-  font-size: 12.8px;
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--muted);
 }
 .sort-button {
@@ -733,7 +732,7 @@ main {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  line-height: 13.6px;
+  line-height: 16px;
 }
 .row-label {
   flex: 1;
@@ -741,10 +740,10 @@ main {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 10.4px;
+  font-size: 12px;
 }
 .row-total {
-  font-size: 10.4px;
+  font-size: 12px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -822,7 +821,7 @@ main {
   color: #b0bdc8;
 }
 .host-app-count small {
-  font-size: 8px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 .row-details {
@@ -847,7 +846,7 @@ main {
   position: absolute;
   z-index: 15;
   right: 2px;
-  top: 25px;
+  top: 27px;
   min-width: 185px;
   max-width: 100%;
   background: #353535;
@@ -903,12 +902,12 @@ main {
   padding-bottom: 4px;
 }
 .direction-total strong {
-  font-size: 12.8px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 600;
   white-space: nowrap;
 }
 .direction-total > span {
-  font-size: 11.2px;
+  font-size: 12px;
   color: #b2bfd0;
   white-space: nowrap;
 }
@@ -956,8 +955,8 @@ main {
   color: #9c9c9c;
 }
 .total-gauge strong {
-  font-size: 14.4px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 600;
   white-space: nowrap;
 }
 .down-text {
@@ -984,9 +983,9 @@ main {
   color: #b1b9c2;
 }
 .network-bars strong {
-  width: 52px;
-  font-weight: 500;
-  font-size: 12.8px;
+  width: 60px;
+  font-weight: 600;
+  font-size: 14px;
   white-space: nowrap;
 }
 .network-bar {
@@ -997,7 +996,7 @@ main {
   border-radius: 3px;
 }
 .network-unclassified {
-  font-size: 10px;
+  font-size: 11px;
   color: #999;
   margin-top: -8px;
 }
@@ -1067,7 +1066,7 @@ main {
   justify-content: space-between;
   gap: 8px;
   color: var(--muted);
-  font-size: 10.4px;
+  font-size: 11px;
   padding: 4.8px 21.6px 4px;
   height: 24px;
   overflow: hidden;
@@ -1126,7 +1125,7 @@ main {
   padding: 6px 9px;
   display: flex;
   gap: 12px;
-  font-size: 10.4px;
+  font-size: 12px;
   pointer-events: none;
   z-index: 3;
   box-shadow: 0 2px 10px #0005;
@@ -1147,8 +1146,8 @@ main {
   margin: 8px 0 16px;
 }
 .graph-heading h2 {
-  font-size: 16px;
-  font-weight: 400;
+  font-size: 18px;
+  font-weight: 600;
   color: #aaa;
 }
 .graph-heading > span {
@@ -1208,11 +1207,10 @@ main {
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  cursor: pointer;
 }
 .graph-maximum {
-  font-size: 12.8px;
-  font-weight: 300;
+  font-size: 14px;
+  font-weight: 400;
 }
 .scale-popup {
   position: absolute;
@@ -1240,7 +1238,7 @@ main {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .scale-popup input[type='checkbox'] {
   appearance: none;
@@ -1251,7 +1249,6 @@ main {
   display: grid;
   place-items: center;
   margin: 0;
-  cursor: pointer;
 }
 .scale-popup input[type='checkbox']:checked {
   background: var(--blue);
@@ -1266,14 +1263,14 @@ main {
 .scale-popup p {
   margin: 9px 0 4px 28px;
   color: var(--muted);
-  font-size: 10.4px;
+  font-size: 12px;
   line-height: 1.4;
 }
 .scale-popup small {
   display: block;
   margin: 9px 0 0 28px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 .manual-scale {
   display: flex;
@@ -1333,7 +1330,7 @@ main {
   padding: 5px 10px;
   border-radius: 3px;
   border: 1px solid #424242;
-  font-size: 11px;
+  font-size: 12px;
 }
 .graph-apps > button > span {
   color: #929292;
@@ -1354,8 +1351,8 @@ main {
   padding: 0 0 16px;
 }
 .page-caption h2 {
-  font-size: 17px;
-  font-weight: 400;
+  font-size: 20px;
+  font-weight: 600;
   color: #aaa;
 }
 .page-caption > span {
@@ -1369,7 +1366,7 @@ main {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
   text-align: left;
 }
 th {
@@ -1409,17 +1406,17 @@ tbody tr:hover {
   padding: 0 30px;
 }
 .settings-page h1 {
-  font-size: 22px;
-  font-weight: 400;
+  font-size: 24px;
+  font-weight: 600;
   margin-bottom: 25px;
 }
 .settings-page section {
   margin-bottom: 28px;
 }
 .settings-page section > h2 {
-  font-size: 15px;
+  font-size: 16px;
   color: #999;
-  font-weight: 400;
+  font-weight: 600;
   padding-bottom: 9px;
   border-bottom: 1px solid #454545;
 }
@@ -1432,12 +1429,12 @@ tbody tr:hover {
   border-bottom: 1px solid #333;
 }
 .setting-row h3 {
-  font-size: 13px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 600;
   margin-bottom: 6px;
 }
 .setting-row p {
-  font-size: 12px;
+  font-size: 13px;
   color: #999;
   line-height: 1.6;
   max-width: 700px;
@@ -1456,6 +1453,8 @@ tbody tr:hover {
 .database-path {
   user-select: all;
   overflow-wrap: anywhere;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
 }
 .diagnostics {
   display: grid;
@@ -1473,9 +1472,9 @@ tbody tr:hover {
   font-weight: 400;
 }
 .setting-note {
-  font-size: 12px;
+  font-size: 13px;
   color: #8f8f8f;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 .detail-dialog {
   width: 620px;
@@ -1503,8 +1502,8 @@ tbody tr:hover {
   border-bottom: 1px solid #454545;
 }
 .dialog-title h2 {
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 600;
 }
 .dialog-title > .icon-button {
   margin-left: auto;
@@ -1525,7 +1524,7 @@ tbody tr:hover {
   color: #aaa;
 }
 .detail-totals strong {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 400;
   color: #ddd;
 }
@@ -1548,8 +1547,8 @@ tbody tr:hover {
   user-select: text;
 }
 .dialog-body h3 {
-  font-size: 13px;
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 600;
   color: #aaa;
   margin: 22px 0 12px;
 }
@@ -1577,14 +1576,14 @@ tbody tr:hover {
 }
 .detail-hosts b {
   margin-left: auto;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   white-space: nowrap;
 }
 .detail-hosts p,
 .muted {
   color: #888;
-  font-size: 12px;
+  font-size: 13px;
 }
 .dialog-footer {
   padding: 10px 15px;
@@ -1605,17 +1604,17 @@ tbody tr:hover {
   box-shadow: 0 12px 50px #0006;
 }
 .about-dialog h2 {
-  font-size: 23px;
-  font-weight: 400;
+  font-size: 24px;
+  font-weight: 600;
   margin-bottom: 18px;
 }
 .about-dialog h2 small {
-  font-size: 13px;
+  font-size: 14px;
   color: #999;
 }
 .about-dialog p {
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.6;
   color: #aaa;
   margin-bottom: 15px;
 }
@@ -1633,13 +1632,13 @@ tbody tr:hover {
   color: var(--text);
   box-shadow: 0 3px 12px #0008;
   overflow: visible;
-  font-size: 10.4px;
+  font-size: 12px;
 }
 .details-popup::backdrop {
   background: transparent;
 }
 .popup-header {
-  height: 28px;
+  height: 30px;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -1649,8 +1648,8 @@ tbody tr:hover {
   border-radius: 3px 3px 0 0;
 }
 .popup-header h2 {
-  font-weight: 500;
-  font-size: 10.4px;
+  font-weight: 600;
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1671,7 +1670,7 @@ tbody tr:hover {
   margin-left: auto;
 }
 .popup-tabs button {
-  font-size: 10px;
+  font-size: 11px;
   padding: 0 6px;
   border-bottom: 2px solid transparent;
   color: rgba(255, 255, 255, 0.64);
@@ -1725,7 +1724,6 @@ tbody tr:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  cursor: pointer;
   color: var(--text);
   padding: 4px 6px;
 }
@@ -1758,7 +1756,7 @@ tbody tr:hover {
   overflow: auto;
 }
 .popup-table-panel table {
-  font-size: 10.4px;
+  font-size: 12px;
 }
 .popup-table-panel th {
   padding: 6px 10px;
@@ -1790,7 +1788,7 @@ tbody tr:hover {
 }
 .popup-host small {
   display: block;
-  font-size: 9px;
+  font-size: 11px;
   color: rgba(255, 255, 255, 0.36);
   margin-top: 2px;
 }
@@ -1813,8 +1811,8 @@ tbody tr:hover {
 }
 .calendar-heading strong {
   text-transform: uppercase;
-  font-size: 11.2px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
 }
 .calendar-grid {
   width: 100%;
@@ -1827,14 +1825,14 @@ tbody tr:hover {
 .calendar-weekdays span {
   text-align: center;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   padding: 7px 0;
 }
 .calendar-week button {
   width: 100%;
-  height: 29px;
+  height: 30px;
   border-radius: 1px;
-  font-size: 10.4px;
+  font-size: 12px;
 }
 .calendar-week button.outside {
   color: rgba(255, 255, 255, 0.2);
@@ -1877,11 +1875,11 @@ tbody tr:hover {
   border-radius: 2px;
   background: #2b2b2b;
   padding: 4px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text);
 }
 .calendar-fields p {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
   line-height: 1.4;
   margin: 4px 0 0;
@@ -1893,8 +1891,8 @@ tbody tr:hover {
   padding: 10px 4px 3px;
 }
 .calendar-actions .button {
-  font-size: 10.4px;
-  padding: 5px 12px;
+  font-size: 12px;
+  padding: 5px 14px;
 }
 .calendar-actions .primary {
   border-color: #356ca3;
@@ -1940,10 +1938,10 @@ tbody tr:hover {
     gap: 6px;
   }
   .app-menu summary {
-    font-size: 13px;
+    font-size: 14px;
   }
   .app-menu small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .app-menu {
     left: 10px;
@@ -2008,7 +2006,7 @@ tbody tr:hover {
     gap: 4px;
   }
   .filter-table-row b {
-    font-size: 9px;
+    font-size: 11px;
   }
   .filter-controls select {
     padding-left: 4px;

@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  font-family: 'Roboto', sans-serif;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', sans-serif;
   --canvas: #262626;
   --header: #333333;
   --text: rgba(255, 255, 255, 0.86);
@@ -24,6 +24,6 @@
   --list-selected: #356ca3;
   --header-height: 84px;
   --toolbar-height: 50.4px;
-  --row-height: 23.2px;
+  --row-height: 26.4px;
   --filter-width: 400px;
 }

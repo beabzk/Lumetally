@@ -19,6 +19,8 @@
         "height": 900,
         "minWidth": 900,
         "minHeight": 600,
+        "center": true,
+        "browserAcceleratorKeys": false,
         "decorations": false,
         "backgroundColor": "#262626",
         "theme": "Dark"
@@ -31,6 +33,7 @@
         "width": 380,
         "height": 150,
         "visible": false,
+        "browserAcceleratorKeys": false,
         "decorations": false,
         "focus": false,
         "focusable": false,

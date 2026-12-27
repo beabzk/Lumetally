@@ -384,12 +384,12 @@ test('measured Asphalt colors and density are used at 96-DPI CSS scale', async (
   expect(actual.toolbar).toBe('rgb(38, 38, 38)');
   expect(actual.headerHeight).toBeCloseTo(84, 0);
   expect(actual.toolbarHeight).toBeCloseTo(50.4, 0);
-  expect(actual.rowHeight).toBeCloseTo(23.2, 0);
-  expect(actual.font).toContain('Roboto');
+  expect(actual.rowHeight).toBeCloseTo(26.4, 0);
+  expect(actual.font).toContain('Segoe UI Variable');
   expect(actual.down).toBe('rgb(30, 182, 119)');
   expect(actual.up).toBe('rgb(145, 117, 192)');
-  expect(actual.brandSize).toBe('12.8px');
-  expect(actual.monitorTab.width).toBeCloseTo(84, 0);
+  expect(actual.brandSize).toBe('14px');
+  expect(actual.monitorTab.width).toBeCloseTo(88, 0);
   expect(actual.monitorTab.y).toBeCloseTo(29.5, 0);
 });
 
@@ -470,7 +470,7 @@ test.describe('matching Windows reference scale', () => {
     expect(measurements.deviceScaleFactor).toBe(1.25);
     expect(measurements.header.height * 1.25).toBeCloseTo(105, 0);
     expect(measurements.toolbar.height * 1.25).toBeCloseTo(63, 0);
-    expect(measurements.row.height * 1.25).toBeCloseTo(29, 0);
+    expect(measurements.row.height * 1.25).toBeCloseTo(33, 0);
     await page.screenshot({ path: 'test-results/reference-125/usage.png' });
     await writeFile('test-results/reference-125/measurements.json', JSON.stringify(measurements, null, 2));
     await page.getByRole('button', { name: 'View Atlas Browser details', exact: true }).click();

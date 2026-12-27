@@ -14,15 +14,18 @@ body {
   background: var(--header);
   color: var(--text);
   font:
-    11px 'Roboto',
+    12px 'Segoe UI Variable Text',
+    'Segoe UI Variable',
+    'Segoe UI',
     sans-serif;
+  user-select: none;
+  cursor: default;
 }
 button {
   font: inherit;
   color: inherit;
   border: 0;
   background: none;
-  cursor: pointer;
 }
 button:focus-visible {
   outline: 1px solid var(--blue);
@@ -63,16 +66,16 @@ button:focus-visible {
   stroke: none;
 }
 .notification-brand strong {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: 0.15px;
 }
 .notification-brand span {
   display: block;
   margin-top: 2px;
   color: #909090;
-  font-size: 7px;
-  letter-spacing: 1.05px;
+  font-size: 10px;
+  letter-spacing: 0.8px;
 }
 .notification-dismiss {
   margin: -8px -9px auto auto;
@@ -106,9 +109,9 @@ button:focus-visible {
   min-width: 0;
 }
 .notification-message h1 {
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 17px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
   margin: 0;
 }
 .notification-message p {
@@ -131,7 +134,7 @@ button:focus-visible {
   align-items: center;
   gap: 7px;
   color: #a8cff4;
-  font-size: 10.5px;
+  font-size: 12px;
   padding: 4px 7px;
   margin-left: -7px;
   border-radius: 2px;

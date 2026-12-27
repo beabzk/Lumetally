@@ -227,9 +227,6 @@ export default function App() {
 
   return (
     <div className="desktop-shell">
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
       <header className="app-header">
         <WindowControls />
         <details className="app-menu">

@@ -22,7 +22,7 @@ export function AppIcon({ name, path }: { name: string; path?: string | null }) 
     };
   }, [path]);
   return icon ? (
-    <img className="app-icon" src={icon} alt="" />
+    <img className="app-icon" src={icon} alt="" draggable={false} />
   ) : (
     <span className="app-icon fallback" title={name}>
       <AppWindow size={18} />
