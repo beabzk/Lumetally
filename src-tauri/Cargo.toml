@@ -23,7 +23,7 @@ anyhow.workspace = true
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 maxminddb = "0.34"
-base64 = "0.22"
+base64 = "0.23"
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [target.'cfg(windows)'.dependencies]
