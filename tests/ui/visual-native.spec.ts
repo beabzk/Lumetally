@@ -22,7 +22,10 @@ test('forced colors mode uses system colors for surfaces and selections', async 
       activeTabText: getComputedStyle(document.querySelector('.main-tabs > button.active')!).color,
       download: getComputedStyle(document.querySelector('.download-fill')!).backgroundColor,
       upload: getComputedStyle(document.querySelector('.upload-fill')!).backgroundColor,
+      timeline: getComputedStyle(document.querySelector('.timeline .plot-area > svg')!).backgroundColor,
+      captureIcon: getComputedStyle(document.querySelector('.capture-control > svg')!).color,
       canvas: system('Canvas'),
+      canvasText: system('CanvasText'),
       highlight: system('Highlight'),
       highlightText: system('HighlightText'),
       grayText: system('GrayText'),
@@ -33,6 +36,8 @@ test('forced colors mode uses system colors for surfaces and selections', async 
   expect(colors.activeTabText).toBe(colors.highlightText);
   expect(colors.download).toBe(colors.highlight);
   expect(colors.upload).toBe(colors.grayText);
+  expect(colors.timeline).toBe(colors.canvas);
+  expect(colors.captureIcon).toBe(colors.canvasText);
 });
 
 test('themed tooltips replace native title tooltips on hover and restore them', async ({ page }) => {

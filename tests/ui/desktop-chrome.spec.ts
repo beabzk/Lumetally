@@ -10,6 +10,12 @@ test('the integrated title bar controls the native window without changing heade
   await expect(page.getByRole('button', { name: 'Close to tray', exact: true })).toBeVisible();
   await expect(page.getByLabel('Drag window', { exact: true })).toBeVisible();
   expect(await page.locator('.app-header').evaluate((element) => element.getBoundingClientRect().height)).toBe(84);
+  const headerOffset = await page.evaluate(() => {
+    const tab = document.querySelector('.main-tabs > button')!.getBoundingClientRect();
+    const info = document.querySelector('.header-info')!.getBoundingClientRect();
+    return Math.abs(tab.top + tab.height / 2 - (info.top + info.height / 2));
+  });
+  expect(headerOffset).toBeLessThanOrEqual(1);
   await page.getByRole('button', { name: 'Minimize window', exact: true }).click();
   await page.getByRole('button', { name: 'Maximize window', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Restore window', exact: true })).toBeVisible();
@@ -55,6 +61,26 @@ test('window controls stay reachable at the minimum size and do not turn navigat
     () => (window as unknown as { __desktopRequests: { command: string }[] }).__desktopRequests,
   );
   expect(commands.some((request) => request.command === 'plugin:window|start_dragging')).toBe(false);
+});
+
+test('monitor controls are scoped to traffic pages and leave no dead actions', async ({ page }) => {
+  await withCollector(page);
+  await page.goto('/');
+  await expect(page.locator('.toolbar')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Connections', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Connections', exact: true })).toBeVisible();
+  await expect(page.locator('.toolbar')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Filter', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pause live view', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Export', exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Time range', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+  await expect(page.locator('.toolbar')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Filter', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pause live view', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Traffic Monitor', exact: true }).click();
+  await expect(page.locator('.toolbar')).toHaveCount(1);
 });
 
 test('stopping capture never inserts a message banner into the dashboard', async ({ page }) => {

@@ -239,7 +239,7 @@ export function TrafficChart({
             const timestamp = start + (duration * i) / 14;
             return (
               <span key={i}>
-                {duration >= 86_400_000
+                {duration > 86_400_000
                   ? new Date(timestamp).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
                   : timeLabel(timestamp, duration <= 10_800_000)}
               </span>

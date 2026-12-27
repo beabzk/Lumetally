@@ -18,9 +18,9 @@ const scopes: MenuSelectOption[] = [
   { value: 'wan', label: 'WAN' },
 ];
 const directions: MenuSelectOption[] = [
-  { value: 'both', label: '↕ Incoming & Outgoing' },
-  { value: 'incoming', label: '↓ Incoming Only' },
-  { value: 'outgoing', label: '↑ Outgoing Only' },
+  { value: 'both', label: '↕ Both' },
+  { value: 'incoming', label: '↓ Incoming' },
+  { value: 'outgoing', label: '↑ Outgoing' },
 ];
 
 export function TrafficFilters({

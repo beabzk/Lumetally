@@ -31,7 +31,7 @@ export function MenuSelect({
       triggerClassName={`menu-select ${className}`.trim()}
       triggerAriaLabel={label}
       triggerAriaDescription={ariaDescription}
-      triggerTitle={title ?? current?.label}
+      triggerTitle={title}
       triggerDisabled={disabled}
       triggerDataValue={value}
       triggerContent={

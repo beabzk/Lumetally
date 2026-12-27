@@ -125,6 +125,19 @@ test('calendar Day uses absolute bounds and previous-period navigation', async (
     .toEqual(await page.evaluate(() => [+new Date(2026, 10, 8), +new Date(2026, 10, 9) - 1]));
 });
 
+test('24-hour ranges label timeline ticks with clock times across the day', async ({ page }) => {
+  await withCollector(page);
+  await page.goto('/');
+  await chooseOption(page, 'Time range', 'day');
+  const ticks = page.locator('.timeline .time-ticks span');
+  await expect(ticks.first()).toHaveText(/^\d{2}:\d{2}$/);
+  await expect(ticks.last()).toHaveText(/^\d{2}:\d{2}$/);
+  expect(new Set(await ticks.allTextContents()).size).toBeGreaterThan(1);
+  await page.getByRole('button', { name: 'Usage History', exact: true }).click();
+  await expect(ticks.first()).toHaveText(/^\d{2}:\d{2}$/);
+  expect(new Set(await ticks.allTextContents()).size).toBeGreaterThan(1);
+});
+
 test('pending and superseded filter queries never display or restore an old timeline', async ({ page }) => {
   await withCollector(page);
   await page.goto('/');
@@ -323,9 +336,15 @@ test('filtering and calendar controls remain reachable at minimum desktop width'
   await page.setViewportSize({ width: 900, height: 600 });
   await withCollector(page);
   await page.goto('/');
+  await expect(page.locator('.capture-control > span')).toBeVisible();
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
   for (const label of ['Filter dimension', 'Network scope', 'Traffic direction', 'Search traffic'])
     await expect(page.getByLabel(label, { exact: true })).toBeVisible();
+  expect(
+    await page
+      .locator('.direction-select .menu-select-label')
+      .evaluate((element) => element.scrollWidth > element.clientWidth + 1),
+  ).toBe(false);
   await expect(page.getByRole('button', { name: 'Pause live view', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
   await chooseOption(page, 'Time range', 'calendarDay');

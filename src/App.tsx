@@ -460,43 +460,41 @@ export default function App() {
           />
         )}
         <div className="page-body">
-          <div className="toolbar">
-            <div className="toolbar-left">
-              {!filterOpen && (
-                <button
-                  className={`pill-button ${hasFilters ? 'active' : ''}`}
-                  onClick={() => setFilterOpen(true)}
-                  aria-expanded={false}
-                >
-                  <Filter size={13} /> Filter
-                </button>
-              )}
-              {selection && (
-                <button
-                  className="icon-button"
-                  title="Reset time selection"
-                  aria-label="Reset time selection"
-                  onClick={() => setSelection(null)}
-                >
-                  <RotateCcw size={16} />
-                </button>
-              )}
-              <span className="scope-label" title={networkScopes[filters.network ?? 'all'].description}>
-                {page === 'monitor' || page === 'history'
-                  ? [
-                      networkScopes[filters.network ?? 'all'].label,
-                      selection
-                        ? `${timeLabel(selection.since, true)} – ${timeLabel(selection.until, true)}`
-                        : page === 'history'
-                          ? 'Recorded usage'
-                          : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')
-                  : ''}
-              </span>
-            </div>
-            {(page === 'monitor' || page === 'history') && (
+          {(page === 'monitor' || page === 'history') && (
+            <div className="toolbar">
+              <div className="toolbar-left">
+                {!filterOpen && (
+                  <button
+                    className={`pill-button ${hasFilters ? 'active' : ''}`}
+                    onClick={() => setFilterOpen(true)}
+                    aria-expanded={false}
+                  >
+                    <Filter size={13} /> Filter
+                  </button>
+                )}
+                {selection && (
+                  <button
+                    className="icon-button"
+                    title="Reset time selection"
+                    aria-label="Reset time selection"
+                    onClick={() => setSelection(null)}
+                  >
+                    <RotateCcw size={16} />
+                  </button>
+                )}
+                <span className="scope-label" title={networkScopes[filters.network ?? 'all'].description}>
+                  {[
+                    networkScopes[filters.network ?? 'all'].label,
+                    selection
+                      ? `${timeLabel(selection.since, true)} – ${timeLabel(selection.until, true)}`
+                      : page === 'history'
+                        ? 'Recorded usage'
+                        : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </div>
               <div className="view-switch" aria-label="Display mode">
                 <button
                   className={view === 'graph' ? 'active' : ''}
@@ -517,46 +515,46 @@ export default function App() {
                   <Columns3 size={23} strokeWidth={1.3} />
                 </button>
               </div>
-            )}
-            <div className="toolbar-right">
-              <button
-                className="capture-control"
-                disabled={captureDisabled}
-                onClick={() => void capture()}
-                aria-label={monitor.connected ? 'Stop monitoring' : 'Start monitoring'}
-                title={monitor.connected ? 'Stop monitoring' : 'Start monitoring'}
-              >
-                {monitor.connected ? <Square size={11} /> : <Play size={13} />}
-                <span>{captureLabel}</span>
-              </button>
-              <button
-                className="icon-button round"
-                onClick={() => setPausedAt(frozen ? null : monitor.windowEnd)}
-                aria-label={frozen ? 'Resume live view' : 'Pause live view'}
-                title={frozen ? 'Resume live view' : 'Pause display'}
-              >
-                {frozen ? <Play size={14} /> : <Pause size={14} />}
-              </button>
-              <button
-                className="icon-button round"
-                aria-label="Export"
-                title="Export selected usage to CSV"
-                disabled={monitor.loading || !apps.length}
-                onClick={() => void exportData()}
-              >
-                <ExternalLink size={17} />
-              </button>
-              <RangeControl
-                range={range}
-                period={period}
-                onChange={(next, value) => {
-                  setRange(next);
-                  setPeriod(value);
-                  setSelection(null);
-                }}
-              />
+              <div className="toolbar-right">
+                <button
+                  className="capture-control"
+                  disabled={captureDisabled}
+                  onClick={() => void capture()}
+                  aria-label={monitor.connected ? 'Stop monitoring' : 'Start monitoring'}
+                  title={monitor.connected ? 'Stop monitoring' : 'Start monitoring'}
+                >
+                  {monitor.connected ? <Square size={11} /> : <Play size={13} />}
+                  <span>{captureLabel}</span>
+                </button>
+                <button
+                  className="icon-button round"
+                  onClick={() => setPausedAt(frozen ? null : monitor.windowEnd)}
+                  aria-label={frozen ? 'Resume live view' : 'Pause live view'}
+                  title={frozen ? 'Resume live view' : 'Pause display'}
+                >
+                  {frozen ? <Play size={14} /> : <Pause size={14} />}
+                </button>
+                <button
+                  className="icon-button round"
+                  aria-label="Export"
+                  title="Export selected usage to CSV"
+                  disabled={monitor.loading || !apps.length}
+                  onClick={() => void exportData()}
+                >
+                  <ExternalLink size={17} />
+                </button>
+                <RangeControl
+                  range={range}
+                  period={period}
+                  onChange={(next, value) => {
+                    setRange(next);
+                    setPeriod(value);
+                    setSelection(null);
+                  }}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <main
             id="main-content"
@@ -632,7 +630,9 @@ export default function App() {
               <>
                 <div className="page-caption">
                   <h2>Connections</h2>
-                  <span>{connections.length} TCP sockets and UDP endpoints · current snapshot</span>
+                  <span>
+                    {connections.length} {connections.length === 1 ? 'connection' : 'connections'} · current snapshot
+                  </span>
                 </div>
                 <div className="connections-scroll">
                   <ConnectionsTable
