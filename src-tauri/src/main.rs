@@ -21,6 +21,7 @@ mod metadata;
 mod notifications;
 #[cfg(windows)]
 mod platform;
+mod popup_menu;
 mod ptr;
 mod queries;
 mod tray;
@@ -402,8 +403,10 @@ fn main() {
             notification_ready,
             dismiss_notification,
             notification_action,
-            set_window_controls
+            set_window_controls,
+            popup_menu::popup_menu
         ])
+        .on_menu_event(popup_menu::on_menu_event)
         .setup(|app| {
             let directory = app.path().app_local_data_dir()?;
             std::fs::create_dir_all(&directory)?;
@@ -421,6 +424,7 @@ fn main() {
                 enrichment: Arc::new(enrichment::Enrichment::new()?),
                 workers: Mutex::new(Vec::new()),
             });
+            app.manage(popup_menu::MenuState::default());
             desktop::install(app)?;
             // WebView2 can pump frontend IPC while another WebView is being
             // constructed. Register both managed states before building either.

@@ -8,15 +8,7 @@ export function AboutDialog({ close }: { close: () => void }) {
     return () => element?.close();
   }, []);
   return (
-    <dialog
-      className="about-dialog"
-      ref={dialog}
-      onCancel={close}
-      aria-labelledby="about-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
+    <dialog className="about-dialog" ref={dialog} onCancel={close} aria-labelledby="about-title">
       <h2 id="about-title">
         Lumetally <small>{version}</small>
       </h2>

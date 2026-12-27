@@ -115,7 +115,17 @@ test('expanded lists retain usable context menu filtering for offscreen rows', a
   await hosts.getByRole('button', { name: /^Show \d+ more Hosts$/ }).click();
   const last = hosts.getByRole('button', { name: 'View host-219.example.test details', exact: true });
   await last.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    (window as unknown as { __menuChoice: string | null }).__menuChoice = 'filter';
+  });
   await last.click({ button: 'right' });
-  await hosts.getByRole('button', { name: 'Filter by host-219.example.test', exact: true }).click({ timeout: 5000 });
+  const menu = await page.evaluate(() =>
+    (
+      window as unknown as {
+        __menuRequests: { items: { id?: string; label?: string; type?: string }[] }[];
+      }
+    ).__menuRequests.at(-1),
+  );
+  expect(menu?.items[0]).toMatchObject({ id: 'filter', label: 'Filter by host-219.example.test' });
   await expect(page.getByLabel('Selected traffic total', { exact: true })).toHaveText(formatBytes(hostBytes(219)));
 });

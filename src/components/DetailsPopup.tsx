@@ -16,10 +16,36 @@ export function DetailsPopup({
   placement?: 'row' | 'bottom-end';
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  }, [close]);
   useEffect(() => {
     const element = dialog.current;
-    element?.showModal();
-    return () => element?.close();
+    if (!element) return;
+    if (!element.open) element.show();
+    return () => {
+      if (element.open) element.close();
+    };
+  }, []);
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !element.contains(event.target)) closeRef.current();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeRef.current();
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('keydown', onKeyDown, true);
+    };
   }, []);
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -42,15 +68,7 @@ export function DetailsPopup({
     };
   }, [anchor, placement]);
   return (
-    <dialog
-      ref={dialog}
-      className={`details-popup ${className}`}
-      aria-label={label}
-      onCancel={close}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) close();
-      }}
-    >
+    <dialog ref={dialog} className={`details-popup ${className}`} aria-label={label}>
       {children}
     </dialog>
   );

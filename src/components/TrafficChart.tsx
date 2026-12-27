@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { formatBytes } from '../lib/traffic';
 import type { HistoryPoint, TimeSelection } from '../lib/types';
@@ -40,6 +40,32 @@ export function TrafficChart({
   const [autoScale, setAutoScale] = useState(true);
   const [manualMaximum, setManualMaximum] = useState<number | null>(null);
   const [unit, setUnit] = useState<keyof typeof units>('MB');
+  const [scaleOpen, setScaleOpen] = useState(false);
+  const scaleButton = useRef<HTMLButtonElement>(null);
+  const scalePanel = useRef<HTMLDivElement>(null);
+  const scaleId = `${id}-scale`;
+  useEffect(() => {
+    const panel = scalePanel.current;
+    if (!panel) return;
+    const place = () => {
+      const trigger = scaleButton.current;
+      if (!trigger || !panel.matches(':popover-open')) return;
+      const rect = trigger.getBoundingClientRect();
+      panel.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - panel.offsetWidth - 8))}px`;
+      panel.style.top = `${rect.bottom + 6}px`;
+    };
+    const onToggle = () => {
+      const open = panel.matches(':popover-open');
+      setScaleOpen(open);
+      if (open) place();
+    };
+    panel.addEventListener('toggle', onToggle);
+    window.addEventListener('resize', place);
+    return () => {
+      panel.removeEventListener('toggle', onToggle);
+      window.removeEventListener('resize', place);
+    };
+  }, []);
   const width = 1600,
     height = large ? 360 : 52,
     duration = Math.max(1, end - start);
@@ -83,14 +109,22 @@ export function TrafficChart({
     <div className={`traffic-chart ${large ? 'large' : 'timeline'}`} aria-busy={loading}>
       {large && (
         <div className="graph-control-row">
-          <details className="graph-scale-control">
-            <summary role="button" aria-label="Graph scale">
+          <div className="graph-scale-control">
+            <button
+              ref={scaleButton}
+              type="button"
+              className="graph-scale-trigger"
+              aria-label="Graph scale"
+              aria-haspopup="dialog"
+              aria-expanded={scaleOpen}
+              popoverTarget={scaleId}
+            >
               <span className="graph-maximum" aria-label="Graph maximum">
                 {formatBytes(geometry.maximum)}
               </span>
               <ChevronDown size={11} />
-            </summary>
-            <div className="scale-popup">
+            </button>
+            <div ref={scalePanel} id={scaleId} popover="auto" className="scale-popup">
               <label>
                 <input
                   type="checkbox"
@@ -127,7 +161,7 @@ export function TrafficChart({
               )}
               <small>Recorded bytes per {bucketLabel} bucket.</small>
             </div>
-          </details>
+          </div>
           <span className="graph-top-rule" />
         </div>
       )}

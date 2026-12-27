@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { AppIcon, CountryFlag } from './AppIcon';
 import { formatBytes } from '../lib/traffic';
+import { showNativeMenu, type NativeMenuItem } from '../lib/menu';
 import type { UsageRow } from '../lib/usage';
 
 export function UsageColumn({
@@ -20,7 +21,6 @@ export function UsageColumn({
   details: (row: UsageRow, anchor: DOMRect) => void;
 }) {
   const [sort, setSort] = useState<'usage' | 'name'>('usage');
-  const [menu, setMenu] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [slots, setSlots] = useState(1);
   const body = useRef<HTMLDivElement>(null);
@@ -96,7 +96,19 @@ export function UsageColumn({
               key={row.id}
               onContextMenu={(event) => {
                 event.preventDefault();
-                setMenu(menu === row.id ? null : row.id);
+                const rect = event.currentTarget.getBoundingClientRect();
+                const anchor =
+                  event.currentTarget.querySelector<HTMLElement>('.usage-hit')?.getBoundingClientRect() ?? rect;
+                const items: NativeMenuItem[] = [{ id: 'filter', label: `Filter by ${row.label}` }];
+                if (kind === 'apps' || kind === 'hosts') items.push({ id: 'details', label: 'View details' });
+                const position = {
+                  x: event.clientX || rect.left + 24,
+                  y: event.clientY || rect.top + rect.height / 2,
+                };
+                void showNativeMenu(items, position).then((action) => {
+                  if (action === 'filter') select(row);
+                  else if (action === 'details') details(row, anchor);
+                });
               }}
             >
               <button
@@ -107,7 +119,6 @@ export function UsageColumn({
                 onClick={(event) => {
                   if (kind === 'apps' || kind === 'hosts') details(row, event.currentTarget.getBoundingClientRect());
                   else select(row);
-                  setMenu(null);
                 }}
                 title={row.hint ?? row.label}
               >
@@ -137,29 +148,6 @@ export function UsageColumn({
                   </span>
                 )}
               </button>
-              {menu === row.id && (
-                <div className="row-menu">
-                  <button
-                    onClick={() => {
-                      select(row);
-                      setMenu(null);
-                    }}
-                  >
-                    Filter by {row.label}
-                  </button>
-                  {(kind === 'apps' || kind === 'hosts') && (
-                    <button
-                      onClick={(event) => {
-                        details(row, event.currentTarget.getBoundingClientRect());
-                        setMenu(null);
-                      }}
-                    >
-                      View details
-                    </button>
-                  )}
-                  <button onClick={() => setMenu(null)}>Close menu</button>
-                </div>
-              )}
             </div>
           ))}
           {!rows.length && <p className="column-empty">No traffic in this selection</p>}
@@ -171,10 +159,7 @@ export function UsageColumn({
               aria-label={expanded ? `Show fewer ${title}` : `Show ${hidden.length} more ${title}`}
               aria-expanded={expanded}
               aria-controls={listId}
-              onClick={() => {
-                setExpanded(!expanded);
-                setMenu(null);
-              }}
+              onClick={() => setExpanded(!expanded)}
             >
               {expanded ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}
               <span className="row-content">

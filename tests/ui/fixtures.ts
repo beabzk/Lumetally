@@ -18,6 +18,13 @@ export async function withCollector(page: Page, label = 'main') {
         __captureRevision: number;
         __exportResult: string | null;
         __notification: unknown;
+        __menuChoice: string | null;
+        __menuRequests: {
+          token: string;
+          items: { id?: string; label?: string; type?: string; enabled?: boolean; name?: string }[];
+          x: number;
+          y: number;
+        }[];
         __emit: (event: string, payload: unknown) => void;
         __TAURI_EVENT_PLUGIN_INTERNALS__: { unregisterListener: (event: string, id: number) => void };
         __TAURI_INTERNALS__: {
@@ -35,6 +42,8 @@ export async function withCollector(page: Page, label = 'main') {
       root.__captureRevision = 1;
       root.__exportResult = 'C:\\Exports\\lumetally.csv';
       root.__notification = null;
+      root.__menuChoice = null;
+      root.__menuRequests = [];
       root.__emit = (event, payload) => {
         for (const [id, listener] of listeners) {
           if (listener.event === event) callbacks.get(listener.handler)?.({ event, id, payload });
@@ -145,6 +154,24 @@ export async function withCollector(page: Page, label = 'main') {
             return;
           }
           if (command === 'get_app_icon') return null;
+          if (command === 'popup_menu') {
+            const request = {
+              token: String(args.token),
+              items: (args.items ?? []) as {
+                id?: string;
+                label?: string;
+                type?: string;
+                enabled?: boolean;
+                name?: string;
+              }[],
+              x: Number(args.x),
+              y: Number(args.y),
+            };
+            root.__menuRequests.push(request);
+            const choice = root.__menuChoice;
+            root.__menuChoice = null;
+            return typeof choice === 'string' && request.items.some((item) => item.id === choice) ? choice : null;
+          }
           if (command === 'get_capture_state') return captureState();
           if (command === 'set_retention') {
             retentionDays = Number(args.days);

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, ArrowDown, ArrowUp, ChevronDown } from 'lucide-react';
 import type { AppGroup, Connection, Flow } from '../lib/types';
 import { appDisplayName, formatBytes } from '../lib/traffic';
+import { showNativeMenu } from '../lib/menu';
 import { AppIcon, CountryFlag } from './AppIcon';
 import { DetailsPopup } from './DetailsPopup';
 
@@ -22,7 +23,6 @@ export function AppDetails({
 }) {
   const [tab, setTab] = useState<'info' | 'hosts' | 'connections'>('info');
   const [copied, setCopied] = useState(false);
-  const more = useRef<HTMLDetailsElement>(null);
   const rows = connections.filter((row) => app.members.includes(row.appId));
   useEffect(() => {
     if (!copied) return;
@@ -77,28 +77,35 @@ export function AppDetails({
             <span>
               {rows.length} current {rows.length === 1 ? 'connection' : 'connections'}
             </span>
-            <details ref={more}>
-              <summary>
-                More <ChevronDown size={11} />
-              </summary>
-              <div className="popup-more">
-                <button onClick={filter}>Filter this app</button>
-                <button
-                  disabled={!app.path}
-                  onClick={() =>
+            <button
+              type="button"
+              className="popup-more-button"
+              aria-haspopup="menu"
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                void showNativeMenu(
+                  [
+                    { id: 'filter', label: 'Filter this app' },
+                    {
+                      id: 'copy',
+                      label: copied ? 'Copied' : 'Copy executable path',
+                      enabled: !!app.path,
+                    },
+                  ],
+                  { x: rect.left, y: rect.bottom + 2 },
+                ).then((action) => {
+                  if (action === 'filter') filter();
+                  else if (action === 'copy' && app.path) {
                     void navigator.clipboard
-                      .writeText(app.path ?? '')
-                      .then(() => {
-                        setCopied(true);
-                        if (more.current) more.current.open = false;
-                      })
-                      .catch(() => setCopied(false))
+                      .writeText(app.path)
+                      .then(() => setCopied(true))
+                      .catch(() => setCopied(false));
                   }
-                >
-                  {copied ? 'Copied' : 'Copy executable path'}
-                </button>
-              </div>
-            </details>
+                });
+              }}
+            >
+              More <ChevronDown size={11} />
+            </button>
           </footer>
         </section>
       )}

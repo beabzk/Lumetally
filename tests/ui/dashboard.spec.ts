@@ -377,7 +377,7 @@ test('measured Asphalt colors and density are used at 96-DPI CSS scale', async (
     font: getComputedStyle(document.body).fontFamily,
     down: getComputedStyle(document.querySelector('.download-fill')!).backgroundColor,
     up: getComputedStyle(document.querySelector('.upload-fill')!).backgroundColor,
-    brandSize: getComputedStyle(document.querySelector('.app-menu summary')!).fontSize,
+    brandSize: getComputedStyle(document.querySelector('.app-menu-title')!).fontSize,
     monitorTab: document.querySelector('.main-tabs button')!.getBoundingClientRect().toJSON(),
   }));
   expect(actual.header).toBe('rgb(51, 51, 51)');

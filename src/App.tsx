@@ -26,6 +26,7 @@ import { AboutDialog } from './components/AboutDialog';
 import { RangeControl } from './components/RangeControl';
 import { WindowControls } from './components/WindowControls';
 import { reportDesktopError } from './lib/desktop';
+import { showNativeMenu } from './lib/menu';
 import { appDisplayName, formatBytes, groupApps } from './lib/traffic';
 import {
   appKey,
@@ -229,19 +230,37 @@ export default function App() {
     <div className="desktop-shell">
       <header className="app-header">
         <WindowControls />
-        <details className="app-menu">
-          <summary>
+        <button
+          type="button"
+          className="app-menu"
+          aria-label="Application menu"
+          aria-haspopup="menu"
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            void showNativeMenu(
+              [
+                {
+                  id: 'capture',
+                  label: monitor.connected ? 'Stop monitoring' : 'Start monitoring',
+                  enabled: !captureDisabled,
+                },
+                { type: 'separator' },
+                { id: 'settings', label: 'Settings' },
+                { id: 'about', label: 'About Lumetally' },
+              ],
+              { x: rect.left, y: rect.bottom + 2 },
+            ).then((action) => {
+              if (action === 'capture') void capture();
+              else if (action === 'settings') navigate('settings');
+              else if (action === 'about') setAbout(true);
+            });
+          }}
+        >
+          <span className="app-menu-title">
             Lumetally <ChevronDown size={11} />
-            <small>NETWORK MONITOR</small>
-          </summary>
-          <div className="menu-popup">
-            <button onClick={() => void capture()} disabled={captureDisabled}>
-              {monitor.connected ? 'Stop monitoring' : 'Start monitoring'}
-            </button>
-            <button onClick={() => navigate('settings')}>Settings</button>
-            <button onClick={() => setAbout(true)}>About Lumetally</button>
-          </div>
-        </details>
+          </span>
+          <small>NETWORK MONITOR</small>
+        </button>
         <nav className="main-tabs" aria-label="Main navigation">
           {tabs.map((tab) => (
             <button
