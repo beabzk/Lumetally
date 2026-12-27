@@ -3,6 +3,7 @@ import { X, ArrowDown, ArrowUp, ChevronDown } from 'lucide-react';
 import type { AppGroup, Connection, Flow } from '../lib/types';
 import { appDisplayName, formatBytes } from '../lib/traffic';
 import { showNativeMenu } from '../lib/menu';
+import { copyText, tableCellsText, useRovingRows } from '../lib/roving';
 import { AppIcon, CountryFlag } from './AppIcon';
 import { DetailsPopup } from './DetailsPopup';
 
@@ -24,6 +25,27 @@ export function AppDetails({
   const [tab, setTab] = useState<'info' | 'hosts' | 'connections'>('info');
   const [copied, setCopied] = useState(false);
   const rows = connections.filter((row) => app.members.includes(row.appId));
+  function rowMenu(element: HTMLTableRowElement, position: { x: number; y: number }) {
+    void showNativeMenu([{ id: 'copy-row', label: 'Copy row' }], position).then((action) => {
+      if (action === 'copy-row') copyText(tableCellsText(element).join('\t'));
+    });
+  }
+  const hostsRoving = useRovingRows<HTMLTableRowElement>({
+    count: flows.length,
+    onCopy: (_index, element) => copyText(tableCellsText(element).join('\t')),
+    onContextMenu: (_index, element) => {
+      const rect = element.getBoundingClientRect();
+      rowMenu(element, { x: rect.left + 24, y: rect.bottom });
+    },
+  });
+  const connectionsRoving = useRovingRows<HTMLTableRowElement>({
+    count: rows.length,
+    onCopy: (_index, element) => copyText(tableCellsText(element).join('\t')),
+    onContextMenu: (_index, element) => {
+      const rect = element.getBoundingClientRect();
+      rowMenu(element, { x: rect.left + 24, y: rect.bottom });
+    },
+  });
   useEffect(() => {
     if (!copied) return;
     const timer = setTimeout(() => setCopied(false), 2000);
@@ -124,8 +146,15 @@ export function AppDetails({
               </tr>
             </thead>
             <tbody>
-              {flows.map((flow) => (
-                <tr key={flow.id}>
+              {flows.map((flow, index) => (
+                <tr
+                  key={flow.id}
+                  {...hostsRoving.rowProps(index)}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    rowMenu(event.currentTarget, { x: event.clientX, y: event.clientY });
+                  }}
+                >
                   <td>
                     <div className="popup-host">
                       <CountryFlag code={flow.local ? 'LAN' : (flow.country ?? 'ZZ')} />
@@ -162,8 +191,15 @@ export function AppDetails({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row, i) => (
-                <tr key={`${row.appId}-${i}`}>
+              {rows.map((row, index) => (
+                <tr
+                  key={`${row.appId}-${index}`}
+                  {...connectionsRoving.rowProps(index)}
+                  onContextMenu={(event) => {
+                    event.preventDefault();
+                    rowMenu(event.currentTarget, { x: event.clientX, y: event.clientY });
+                  }}
+                >
                   <td>{row.protocol}</td>
                   <td>{row.remoteAddress}</td>
                   <td>{row.state}</td>

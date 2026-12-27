@@ -1,13 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { withCollector } from './fixtures';
+import { chooseOption, expectValue, lastMenuRequest } from './helpers';
 import pkg from '../../package.json' with { type: 'json' };
 
 test('starts with the compact four-column monitor and honest offline state', async ({ page }) => {
   await page.goto('/');
   for (const name of ['Apps', 'Hosts', 'Traffic Type', 'Countries'])
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
-  await expect(page.getByLabel('Time range')).toHaveValue('five');
+  await expectValue(page, 'Time range', 'five');
   await expect(page.locator('.usage-row')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Start monitoring', exact: true }).first()).toBeDisabled();
   await expect(page.getByRole('alert')).toHaveCount(0);
@@ -27,7 +28,7 @@ test('graph uses smooth palette gradients, byte labels and a working manual scal
   await page.getByRole('button', { name: 'Graph scale', exact: true }).press('Enter');
   await expect(page.getByLabel('Auto-Scale', { exact: true })).toBeChecked();
   await page.getByLabel('Auto-Scale', { exact: true }).uncheck();
-  await page.getByLabel('Scale unit', { exact: true }).selectOption('MB');
+  await chooseOption(page, 'Scale unit', 'MB');
   await page.getByLabel('Manual graph maximum', { exact: true }).fill('1');
   await expect(page.getByLabel('Graph maximum', { exact: true })).toHaveText('1 MB');
   await page.getByLabel('Auto-Scale', { exact: true }).check();
@@ -63,7 +64,9 @@ test('tabbing through the overview does not create a time selection', async ({ p
 test('observed ranges include a real custom calendar without changing the range on cancel', async ({ page }) => {
   await withCollector(page);
   await page.goto('/');
-  await expect(page.getByLabel('Time range').locator('option')).toHaveText([
+  await page.getByLabel('Time range', { exact: true }).click();
+  const rangeMenu = await lastMenuRequest(page);
+  expect(rangeMenu?.items.map((item) => item.label)).toEqual([
     '5 Minutes',
     '3 Hours',
     '24 Hours',
@@ -75,16 +78,17 @@ test('observed ranges include a real custom calendar without changing the range 
     'Unlimited',
     'Custom',
   ]);
-  await page.getByLabel('Time range').selectOption('custom');
+  expect(rangeMenu?.items.filter((item) => item.checked).map((item) => item.label)).toEqual(['5 Minutes']);
+  await chooseOption(page, 'Time range', 'custom');
   const picker = page.getByRole('dialog', { name: 'Custom interval', exact: true });
   await expect(picker.getByRole('grid', { name: 'Calendar', exact: true })).toBeVisible();
   await picker.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(page.getByLabel('Time range')).toHaveValue('five');
-  await page.getByLabel('Time range').selectOption('custom');
+  await expectValue(page, 'Time range', 'five');
+  await chooseOption(page, 'Time range', 'custom');
   await picker.getByLabel('Range start', { exact: true }).fill('2026-11-01T08:30');
   await picker.getByLabel('Range end', { exact: true }).fill('2026-11-04T17:45');
   await picker.getByRole('button', { name: 'Apply', exact: true }).click();
-  await expect(page.getByLabel('Time range')).toHaveValue('custom');
+  await expectValue(page, 'Time range', 'custom');
   await expect
     .poll(() =>
       page.evaluate(() => {
@@ -94,15 +98,15 @@ test('observed ranges include a real custom calendar without changing the range 
       }),
     )
     .toEqual(await page.evaluate(() => [+new Date(2026, 10, 1, 8, 30), +new Date(2026, 10, 4, 17, 45)]));
-  await page.getByLabel('Time range').selectOption('three');
-  await expect(page.getByLabel('Time range')).toHaveValue('three');
+  await chooseOption(page, 'Time range', 'three');
+  await expectValue(page, 'Time range', 'three');
   await expect(page.getByRole('button', { name: 'Edit calendar interval', exact: true })).toHaveCount(0);
 });
 
 test('calendar Day uses absolute bounds and previous-period navigation', async ({ page }) => {
   await withCollector(page);
   await page.goto('/');
-  await page.getByLabel('Time range').selectOption('calendarDay');
+  await chooseOption(page, 'Time range', 'calendarDay');
   const picker = page.getByRole('dialog', { name: 'Day', exact: true });
   await picker.getByLabel('Range date', { exact: true }).fill('2026-11-09');
   await picker.getByRole('button', { name: 'Apply', exact: true }).click();
@@ -198,13 +202,13 @@ test('filter pane replaces Apps and closing it restores unfiltered usage', async
   const pane = page.getByRole('region', { name: 'Traffic filters', exact: true });
   await expect(pane).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Apps', exact: true })).toHaveCount(0);
-  await expect(pane.getByLabel('Filter dimension')).toHaveValue('apps');
-  await expect(pane.getByLabel('Network scope')).toHaveValue('all');
-  await expect(pane.getByLabel('Traffic direction')).toHaveValue('both');
+  await expectValue(page, 'Filter dimension', 'apps');
+  await expectValue(page, 'Network scope', 'all');
+  await expectValue(page, 'Traffic direction', 'both');
   await pane.getByRole('button', { name: 'Filter by Atlas Browser', exact: true }).click();
   await expect(page.getByRole('button', { name: 'View music.example.test details', exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Selected traffic total')).toHaveText('47.6 MB');
-  await pane.getByLabel('Traffic direction').selectOption('incoming');
+  await chooseOption(page, 'Traffic direction', 'incoming');
   await expect(page.getByLabel('Selected upload total')).toHaveText('0 B');
   await pane.getByRole('button', { name: 'Close filters', exact: true }).click();
   await expect(pane).toHaveCount(0);
@@ -216,7 +220,7 @@ test('publisher dimension filters by measured executable metadata', async ({ pag
   await withCollector(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
-  await page.getByLabel('Filter dimension').selectOption('publishers');
+  await chooseOption(page, 'Filter dimension', 'publishers');
   await page.getByRole('button', { name: 'Filter by Example Software', exact: true }).click();
   await expect(page.getByRole('button', { name: 'View music.example.test details', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'View blob.storage.example.test details', exact: true })).toHaveCount(
@@ -235,8 +239,8 @@ test('switches graph, selects a time interval, exports and changes retention', a
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await expect(page.locator('.notice')).toHaveCount(0);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.getByLabel('History retention').selectOption('30');
-  await expect(page.getByLabel('History retention')).toHaveValue('30');
+  await chooseOption(page, 'History retention', '30');
+  await expectValue(page, 'History retention', '30');
 });
 
 test('CSV export uses the displayed selection, app predicate and traffic direction', async ({ page }) => {
@@ -244,7 +248,7 @@ test('CSV export uses the displayed selection, app predicate and traffic directi
   await page.goto('/');
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
   await page.getByRole('button', { name: 'Filter by Atlas Browser', exact: true }).click();
-  await page.getByLabel('Traffic direction').selectOption('incoming');
+  await chooseOption(page, 'Traffic direction', 'incoming');
   await page.getByLabel('Selection start').focus();
   await page.getByLabel('Selection start').press('ArrowRight');
   await expect(page.getByLabel('Selected download total')).toHaveText('47 MB');
@@ -288,7 +292,7 @@ test('a failed calendar query stays truthful and retries without advancing a pau
       return original(command, args);
     };
   });
-  await page.getByLabel('Time range').selectOption('custom');
+  await chooseOption(page, 'Time range', 'custom');
   const picker = page.getByRole('dialog', { name: 'Custom interval', exact: true });
   await picker.getByLabel('Range start').fill('2026-11-01T08:30');
   await picker.getByLabel('Range end').fill('2026-11-04T17:45');
@@ -322,7 +326,7 @@ test('filtering and calendar controls remain reachable at minimum desktop width'
     await expect(page.getByLabel(label, { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pause live view', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
-  await page.getByLabel('Time range').selectOption('calendarDay');
+  await chooseOption(page, 'Time range', 'calendarDay');
   const picker = page.getByRole('dialog', { name: 'Day', exact: true });
   await picker.getByLabel('Range date').fill('2026-11-09');
   await picker.getByRole('button', { name: 'Apply', exact: true }).click();
@@ -485,7 +489,7 @@ test.describe('matching Windows reference scale', () => {
     await page.getByRole('button', { name: 'Graph scale', exact: true }).click();
     await page.screenshot({ path: 'test-results/reference-125/graph-scale-popup.png' });
     await page.getByRole('button', { name: 'Graph scale', exact: true }).click();
-    await page.getByLabel('Time range').selectOption('custom');
+    await chooseOption(page, 'Time range', 'custom');
     await page.screenshot({ path: 'test-results/reference-125/calendar-popup.png' });
   });
 });

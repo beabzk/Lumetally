@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { MenuSelect } from './MenuSelect';
 import { formatBytes } from '../lib/traffic';
 import type { HistoryPoint, TimeSelection } from '../lib/types';
 import { selectionBounds } from '../lib/usage';
@@ -148,15 +149,12 @@ export function TrafficChart({
                     value={(manualMaximum ?? automatic.maximum) / units[unit]}
                     onChange={(event) => setManualMaximum(Math.max(1, Number(event.target.value) * units[unit]))}
                   />
-                  <select
-                    aria-label="Scale unit"
+                  <MenuSelect
+                    label="Scale unit"
                     value={unit}
-                    onChange={(event) => setUnit(event.target.value as keyof typeof units)}
-                  >
-                    {Object.keys(units).map((value) => (
-                      <option key={value}>{value}</option>
-                    ))}
-                  </select>
+                    options={Object.keys(units).map((value) => ({ value, label: value }))}
+                    onChange={(value) => setUnit(value as keyof typeof units)}
+                  />
                 </div>
               )}
               <small>Recorded bytes per {bucketLabel} bucket.</small>

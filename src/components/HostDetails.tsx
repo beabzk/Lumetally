@@ -3,6 +3,8 @@ import { DetailsPopup } from './DetailsPopup';
 import { AppIcon, CountryFlag } from './AppIcon';
 import { countryName, summarize, type UsageRow } from '../lib/usage';
 import type { Flow } from '../lib/types';
+import { showNativeMenu } from '../lib/menu';
+import { copyText, tableCellsText, useRovingRows } from '../lib/roving';
 import { formatBytes } from '../lib/traffic';
 
 export function HostDetails({
@@ -19,6 +21,19 @@ export function HostDetails({
   const usage = summarize(flows),
     apps = usage.apps;
   const current = usage.hosts.find((row) => row.id === host.id) ?? host;
+  function rowMenu(element: HTMLTableRowElement, position: { x: number; y: number }) {
+    void showNativeMenu([{ id: 'copy-row', label: 'Copy row' }], position).then((action) => {
+      if (action === 'copy-row') copyText(tableCellsText(element).join('\t'));
+    });
+  }
+  const roving = useRovingRows<HTMLTableRowElement>({
+    count: apps.length,
+    onCopy: (_index, element) => copyText(tableCellsText(element).join('\t')),
+    onContextMenu: (_index, element) => {
+      const rect = element.getBoundingClientRect();
+      rowMenu(element, { x: rect.left + 24, y: rect.bottom });
+    },
+  });
   const sources = [...new Set(flows.map((flow) => flow.hostnameSource).filter(Boolean))];
   const provenance = sources
     .map((source) =>
@@ -70,8 +85,15 @@ export function HostDetails({
             </tr>
           </thead>
           <tbody>
-            {apps.map((app) => (
-              <tr key={app.id}>
+            {apps.map((app, index) => (
+              <tr
+                key={app.id}
+                {...roving.rowProps(index)}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  rowMenu(event.currentTarget, { x: event.clientX, y: event.clientY });
+                }}
+              >
                 <td>
                   <div className="popup-host">
                     <AppIcon name={app.label} path={app.app?.path} />

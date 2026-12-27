@@ -1,7 +1,27 @@
 import { ArrowDown, ArrowUp, Search, X, PanelsTopLeft } from 'lucide-react';
 import { AppIcon, CountryFlag } from './AppIcon';
+import { MenuSelect, type MenuSelectOption } from './MenuSelect';
 import { formatBytes } from '../lib/traffic';
+import { showNativeMenu } from '../lib/menu';
+import { copyText, useRovingRows } from '../lib/roving';
 import { networkScopes, type FilterDimension, type Filters, type UsageRow } from '../lib/usage';
+
+const dimensions: MenuSelectOption[] = [
+  { value: 'apps', label: 'Apps' },
+  { value: 'publishers', label: 'Publishers' },
+  { value: 'services', label: 'Traffic' },
+  { value: 'countries', label: 'Countries' },
+];
+const scopes: MenuSelectOption[] = [
+  { value: 'all', label: 'All' },
+  { value: 'lan', label: 'LAN' },
+  { value: 'wan', label: 'WAN' },
+];
+const directions: MenuSelectOption[] = [
+  { value: 'both', label: '↕ Incoming & Outgoing' },
+  { value: 'incoming', label: '↓ Incoming Only' },
+  { value: 'outgoing', label: '↑ Outgoing Only' },
+];
 
 export function TrafficFilters({
   dimension,
@@ -40,41 +60,60 @@ export function TrafficFilters({
     (sum, row) => ({ upload: sum.upload + row.upload, download: sum.download + row.download }),
     { upload: 0, download: 0 },
   );
+  const entries: { key: string; label: string; download: number; upload: number; row: UsageRow | null }[] = [
+    { key: '__all__', label: allLabel, download: totals.download, upload: totals.upload, row: null },
+    ...rows.map((row) => ({
+      key: row.id,
+      label: row.label,
+      download: row.download,
+      upload: row.upload,
+      row,
+    })),
+  ];
+  function openRowMenu(index: number, position: { x: number; y: number }) {
+    const entry = entries[index];
+    void showNativeMenu([{ id: 'select', label: entry.row ? `Filter by ${entry.label}` : allLabel }], position).then(
+      (action) => {
+        if (action === 'select') onSelect(entry.row);
+      },
+    );
+  }
+  const roving = useRovingRows<HTMLButtonElement>({
+    count: entries.length,
+    onCopy: (index) => {
+      const entry = entries[index];
+      copyText(`${entry.label}\t${formatBytes(entry.download)}\t${formatBytes(entry.upload)}`);
+    },
+    onContextMenu: (index, element) => {
+      const rect = element.getBoundingClientRect();
+      openRowMenu(index, { x: rect.left + 16, y: rect.bottom });
+    },
+  });
   return (
     <section className="traffic-filters" aria-label="Traffic filters">
       <div className="filter-controls">
-        <select
-          aria-label="Filter dimension"
+        <MenuSelect
+          label="Filter dimension"
           value={dimension}
-          onChange={(e) => onDimension(e.target.value as FilterDimension)}
-        >
-          <option value="apps">Apps</option>
-          <option value="publishers">Publishers</option>
-          <option value="services">Traffic</option>
-          <option value="countries">Countries</option>
-        </select>
-        <select
-          aria-label="Network scope"
-          aria-description={networkScopes[filters.network ?? 'all'].description}
-          title={networkScopes[filters.network ?? 'all'].description}
+          options={dimensions}
+          onChange={(value) => onDimension(value as FilterDimension)}
+        />
+        <MenuSelect
+          label="Network scope"
           value={filters.network ?? 'all'}
-          onChange={(e) => onChange({ ...filters, network: e.target.value as Filters['network'] })}
-        >
-          <option value="all">All</option>
-          <option value="lan">LAN</option>
-          <option value="wan">WAN</option>
-        </select>
-        <select
+          options={scopes}
+          ariaDescription={networkScopes[filters.network ?? 'all'].description}
+          title={networkScopes[filters.network ?? 'all'].description}
+          onChange={(value) => onChange({ ...filters, network: value as Filters['network'] })}
+        />
+        <MenuSelect
+          label="Traffic direction"
           className="direction-select"
-          aria-label="Traffic direction"
-          title="Traffic direction"
           value={filters.direction ?? 'both'}
-          onChange={(e) => onChange({ ...filters, direction: e.target.value as Filters['direction'] })}
-        >
-          <option value="both">↕ Incoming & Outgoing</option>
-          <option value="incoming">↓ Incoming Only</option>
-          <option value="outgoing">↑ Outgoing Only</option>
-        </select>
+          options={directions}
+          title="Traffic direction"
+          onChange={(value) => onChange({ ...filters, direction: value as Filters['direction'] })}
+        />
         <button
           className="icon-button filter-close"
           aria-label="Close filters"
@@ -98,38 +137,44 @@ export function TrafficFilters({
         <ArrowUp size={11} />
       </div>
       <div className="filter-table">
-        <button
-          className={`filter-table-row ${!selected ? 'selected' : ''}`}
-          aria-label={allLabel}
-          aria-pressed={!selected}
-          onClick={() => onSelect(null)}
-        >
-          <PanelsTopLeft className="filter-all-icon" size={16} />
-          <span>{allLabel}</span>
-          <b>{formatBytes(totals.download)}</b>
-          <b>{formatBytes(totals.upload)}</b>
-        </button>
-        {rows.map((row) => (
-          <button
-            key={row.id}
-            className={`filter-table-row ${selected === row.id ? 'selected' : ''}`}
-            aria-label={`Filter by ${row.label}`}
-            aria-pressed={selected === row.id}
-            title={row.hint ?? row.label}
-            onClick={() => onSelect(row)}
-          >
-            {dimension === 'apps' ? (
-              <AppIcon name={row.label} path={row.app?.path} />
-            ) : dimension === 'countries' ? (
-              <CountryFlag code={row.country} />
-            ) : (
-              <PanelsTopLeft size={16} />
-            )}
-            <span>{row.label}</span>
-            <b>{formatBytes(row.download)}</b>
-            <b>{formatBytes(row.upload)}</b>
-          </button>
-        ))}
+        {entries.map((entry, index) => {
+          const row = entry.row;
+          const isSelected = row ? selected === row.id : !selected;
+          return (
+            <button
+              key={entry.key}
+              {...roving.rowProps(index)}
+              className={`filter-table-row ${isSelected ? 'selected' : ''}`}
+              aria-label={row ? `Filter by ${row.label}` : allLabel}
+              aria-pressed={isSelected}
+              title={row ? (row.hint ?? row.label) : allLabel}
+              onClick={() => onSelect(row)}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                const rect = event.currentTarget.getBoundingClientRect();
+                openRowMenu(index, {
+                  x: event.clientX || rect.left + 16,
+                  y: event.clientY || rect.bottom,
+                });
+              }}
+            >
+              {row ? (
+                dimension === 'apps' ? (
+                  <AppIcon name={row.label} path={row.app?.path} />
+                ) : dimension === 'countries' ? (
+                  <CountryFlag code={row.country} />
+                ) : (
+                  <PanelsTopLeft size={16} />
+                )
+              ) : (
+                <PanelsTopLeft className="filter-all-icon" size={16} />
+              )}
+              <span>{entry.label}</span>
+              <b>{formatBytes(entry.download)}</b>
+              <b>{formatBytes(entry.upload)}</b>
+            </button>
+          );
+        })}
         {!rows.length && <p className="filter-empty">No traffic in this interval.</p>}
       </div>
       <label className="filter-search">

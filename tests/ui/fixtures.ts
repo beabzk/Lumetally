@@ -21,7 +21,15 @@ export async function withCollector(page: Page, label = 'main') {
         __menuChoice: string | null;
         __menuRequests: {
           token: string;
-          items: { id?: string; label?: string; type?: string; enabled?: boolean; name?: string }[];
+          items: {
+            id?: string;
+            label?: string;
+            type?: string;
+            enabled?: boolean;
+            checked?: boolean;
+            name?: string;
+            accelerator?: string;
+          }[];
           x: number;
           y: number;
         }[];
@@ -162,7 +170,9 @@ export async function withCollector(page: Page, label = 'main') {
                 label?: string;
                 type?: string;
                 enabled?: boolean;
+                checked?: boolean;
                 name?: string;
+                accelerator?: string;
               }[],
               x: Number(args.x),
               y: Number(args.y),
@@ -185,6 +195,8 @@ export async function withCollector(page: Page, label = 'main') {
             command.startsWith('plugin:window|') ||
             [
               'set_window_controls',
+              'set_close_to_tray',
+              'open_database_folder',
               'notification_ready',
               'dismiss_notification',
               'notification_action',

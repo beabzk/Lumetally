@@ -38,6 +38,23 @@ button:disabled {
 summary {
   cursor: default;
 }
+.menu-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.menu-select > svg {
+  flex-shrink: 0;
+  color: #b5b5b5;
+}
+.menu-select-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 dialog {
   user-select: none;
 }
@@ -349,25 +366,12 @@ svg {
 .time-range {
   padding: 0 10px 0 14px;
   gap: 9px;
+  min-width: 112px;
+  justify-content: space-between;
 }
-.time-range:focus-within {
-  border-color: var(--blue);
-}
-.time-range select {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  outline: none;
+.time-range .menu-select-label {
   min-width: 80px;
-}
-.time-range select:focus-visible {
-  outline: none;
-}
-.time-range option {
-  background: #393939;
-}
-.time-range > svg {
-  pointer-events: none;
+  text-align: left;
 }
 .range-control {
   display: flex;
@@ -396,8 +400,8 @@ svg {
   gap: 8px;
   padding: 0 8px;
 }
-.filter-controls select {
-  appearance: auto;
+.filter-controls .menu-select {
+  flex: 0 1 auto;
   min-width: 0;
   max-width: 112px;
   height: 28px;
@@ -405,11 +409,17 @@ svg {
   border: 1px solid #444;
   border-radius: 16px;
   padding: 0 7px;
+  gap: 5px;
   font-size: 12px;
 }
 .filter-controls .direction-select {
-  width: 57px;
+  flex: 1 1 64px;
+  max-width: 132px;
   color: #ccc;
+}
+.filter-controls .menu-select:hover {
+  border-color: #5d5d5d;
+  background: #2f2f2f;
 }
 .filter-controls .filter-close {
   margin-left: auto;
@@ -650,15 +660,20 @@ main {
   font-weight: 600;
   color: var(--muted);
 }
-.sort-button {
-  color: #777;
-  opacity: 0;
-  display: flex;
-  padding: 4px;
+.column-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  color: inherit;
+  font: inherit;
 }
-.usage-column:hover .sort-button,
-.sort-button:focus-visible {
-  opacity: 1;
+.column-sort > svg {
+  color: #888;
+}
+.column-sort:hover,
+.column-sort:hover > svg {
+  color: var(--text);
 }
 .column-list {
   overflow: auto;
@@ -812,24 +827,6 @@ main {
 .host-app-count small {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-}
-.row-details {
-  position: absolute;
-  right: 0;
-  top: 2px;
-  background: #404040;
-  border: 1px solid #5c5c5c;
-  border-radius: 3px;
-  height: 22px;
-  width: 23px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-}
-.usage-row:hover > .row-details,
-.row-details:focus-visible {
-  opacity: 1;
 }
 .column-empty {
   color: #727272;
@@ -1243,7 +1240,7 @@ main {
   margin: 10px 0 0 28px;
 }
 .manual-scale input,
-.manual-scale select {
+.manual-scale .menu-select {
   min-width: 0;
   height: 24px;
   background: #2b2b2b;
@@ -1254,8 +1251,13 @@ main {
 .manual-scale input {
   width: 76px;
 }
-.manual-scale select {
-  width: 48px;
+.manual-scale .menu-select {
+  width: 58px;
+  gap: 2px;
+}
+.manual-scale .menu-select > svg {
+  width: 12px;
+  height: 12px;
 }
 .graph-scale {
   width: 90px;
@@ -1352,6 +1354,32 @@ td {
 tbody tr:hover {
   background: #303030;
 }
+.table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+.table-sort > svg {
+  color: #6f6f6f;
+}
+.table-sort.active {
+  color: var(--text);
+}
+.table-sort:hover,
+.table-sort.active:hover {
+  color: var(--text);
+}
+.connections-table tbody tr.selected {
+  background: #3a4a59;
+}
+.connections-table tbody tr:focus-visible,
+.popup-table-panel tbody tr:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
 .connection-app {
   display: flex;
   align-items: center;
@@ -1405,15 +1433,53 @@ tbody tr:hover {
   max-width: 700px;
 }
 .button,
-.setting-row select {
+.setting-row .menu-select {
   background: #464646;
   border: 1px solid #626262;
   border-radius: 3px;
   padding: 6px 17px;
   white-space: nowrap;
 }
-.button:hover {
+.button:hover,
+.setting-row .menu-select:hover:not(:disabled) {
   background: #535353;
+}
+.setting-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.switch {
+  width: 40px;
+  height: 20px;
+  border-radius: 10px;
+  background: #5a5a5a;
+  border: 1px solid #6c6c6c;
+  position: relative;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.12s ease;
+}
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ccc;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease;
+}
+.switch[aria-checked='true'] {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.switch[aria-checked='true'] .switch-thumb {
+  transform: translateX(20px);
+  background: #fff;
 }
 .database-path {
   user-select: all;
@@ -1955,7 +2021,7 @@ tbody tr:hover {
   .filter-table-row b {
     font-size: 11px;
   }
-  .filter-controls select {
+  .filter-controls .menu-select {
     padding-left: 4px;
     padding-right: 4px;
   }

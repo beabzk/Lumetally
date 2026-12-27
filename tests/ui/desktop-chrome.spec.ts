@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { withCollector } from './fixtures';
+import { chooseOption } from './helpers';
 
 test('the integrated title bar controls the native window without changing header density', async ({ page }) => {
   await withCollector(page);
@@ -149,7 +150,7 @@ test('history query recovery clears the native error suppression before another 
       return original(command, args);
     };
   });
-  await page.getByLabel('Time range').selectOption('three');
+  await chooseOption(page, 'Time range', 'three');
   await expect(page.getByText('Unable to load traffic.', { exact: true }).first()).toBeVisible();
   const notices = () =>
     page.evaluate(() =>

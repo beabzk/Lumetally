@@ -285,7 +285,7 @@ fn report_desktop_error(
     require_window(&window, "main")?;
     if !matches!(
         scope.as_str(),
-        "capture" | "export" | "retention" | "history-query" | "window-controls"
+        "capture" | "export" | "retention" | "history-query" | "window-controls" | "settings"
     ) {
         return Err("Unknown desktop error scope.".into());
     }
@@ -360,6 +360,45 @@ async fn notification_action(window: tauri::WebviewWindow, id: u64) -> Result<()
 }
 
 #[tauri::command]
+fn set_close_to_tray(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, desktop::DesktopState>,
+    enabled: bool,
+) -> Result<(), String> {
+    require_window(&window, "main")?;
+    state.close_to_tray.store(enabled, Ordering::Release);
+    Ok(())
+}
+
+#[tauri::command]
+async fn open_database_folder(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, AppState>,
+) -> Result<(), String> {
+    require_window(&window, "main")?;
+    let path = state
+        .monitor
+        .lock()
+        .map_err(|error| error.to_string())?
+        .database_path
+        .clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        #[cfg(windows)]
+        {
+            platform::open_export_folder(std::path::Path::new(&path))
+                .map_err(|error| error.to_string())
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = path;
+            Err::<(), String>("Opening the database folder requires Windows.".into())
+        }
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
 fn set_window_controls(
     window: tauri::WebviewWindow,
     maximize: Option<serde_json::Value>,
@@ -391,6 +430,16 @@ fn main() {
             desktop::restore_main(app, false)
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_denylist(&["notification"])
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::SIZE
+                        | tauri_plugin_window_state::StateFlags::POSITION
+                        | tauri_plugin_window_state::StateFlags::MAXIMIZED,
+                )
+                .build(),
+        )
         .invoke_handler(tauri::generate_handler![
             get_dashboard,
             start_collector,
@@ -404,6 +453,8 @@ fn main() {
             dismiss_notification,
             notification_action,
             set_window_controls,
+            set_close_to_tray,
+            open_database_folder,
             popup_menu::popup_menu
         ])
         .on_menu_event(popup_menu::on_menu_event)
@@ -463,7 +514,12 @@ fn main() {
                     desktop::sync_notification(window.app_handle());
                     return;
                 }
-                let _ = window.hide();
+                let state = window.app_handle().state::<desktop::DesktopState>();
+                if state.close_to_tray.load(Ordering::Acquire) {
+                    let _ = window.hide();
+                } else {
+                    desktop::request_quit(window.app_handle());
+                }
             }
         })
         .build(tauri::generate_context!())

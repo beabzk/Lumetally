@@ -220,6 +220,12 @@ export async function stopCollector() {
 export async function setRetention(days: number) {
   await invoke('set_retention', { days });
 }
+export async function setCloseToTray(enabled: boolean) {
+  if (desktop) await invoke('set_close_to_tray', { enabled });
+}
+export async function openDatabaseFolder() {
+  if (desktop) await invoke('open_database_folder');
+}
 
 export async function exportCsv(
   range: Range,

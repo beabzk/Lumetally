@@ -22,6 +22,8 @@ pub enum PopupMenuItem {
         label: String,
         #[serde(default = "enabled")]
         enabled: bool,
+        #[serde(default)]
+        accelerator: Option<String>,
     },
     Check {
         id: String,
@@ -30,6 +32,8 @@ pub enum PopupMenuItem {
         enabled: bool,
         #[serde(default)]
         checked: bool,
+        #[serde(default)]
+        accelerator: Option<String>,
     },
     Separator,
     Predefined {
@@ -99,15 +103,27 @@ pub async fn popup_menu(
     let mut built: Vec<Box<dyn IsMenuItem<tauri::Wry>>> = Vec::with_capacity(items.len());
     for item in items {
         let entry: Box<dyn IsMenuItem<tauri::Wry>> = match item {
-            PopupMenuItem::Item { id, label, enabled } => Box::new(
-                MenuItem::with_id(&app, menu_id(&token, &id), label, enabled, None::<&str>)
-                    .map_err(|error| error.to_string())?,
+            PopupMenuItem::Item {
+                id,
+                label,
+                enabled,
+                accelerator,
+            } => Box::new(
+                MenuItem::with_id(
+                    &app,
+                    menu_id(&token, &id),
+                    label,
+                    enabled,
+                    accelerator.as_deref(),
+                )
+                .map_err(|error| error.to_string())?,
             ),
             PopupMenuItem::Check {
                 id,
                 label,
                 enabled,
                 checked,
+                accelerator,
             } => Box::new(
                 tauri::menu::CheckMenuItem::with_id(
                     &app,
@@ -115,7 +131,7 @@ pub async fn popup_menu(
                     label,
                     enabled,
                     checked,
-                    None::<&str>,
+                    accelerator.as_deref(),
                 )
                 .map_err(|error| error.to_string())?,
             ),

@@ -19,6 +19,7 @@ use tauri::{Emitter, Manager};
 pub struct DesktopState {
     pub capture: Mutex<CaptureLifecycle>,
     pub notifications: Mutex<NotificationQueue>,
+    pub close_to_tray: AtomicBool,
     pub quitting: AtomicBool,
     pub shutdown_complete: AtomicBool,
     rates: Mutex<LiveRates>,
@@ -41,6 +42,7 @@ pub fn install(app: &tauri::App) -> anyhow::Result<()> {
     app.manage(DesktopState {
         capture: Mutex::new(CaptureLifecycle::default()),
         notifications: Mutex::new(NotificationQueue::default()),
+        close_to_tray: AtomicBool::new(true),
         quitting: AtomicBool::new(false),
         shutdown_complete: AtomicBool::new(false),
         rates: Mutex::new(LiveRates::default()),

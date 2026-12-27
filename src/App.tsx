@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import {
   Activity,
@@ -16,7 +16,8 @@ import {
   Info,
 } from 'lucide-react';
 import { AppDetails } from './components/AppDetails';
-import { AppIcon } from './components/AppIcon';
+import { ConnectionsTable } from './components/ConnectionsTable';
+import { MenuSelect } from './components/MenuSelect';
 import { TrafficFilters } from './components/TrafficFilters';
 import { HostDetails } from './components/HostDetails';
 import { UsageColumn } from './components/UsageColumn';
@@ -27,7 +28,7 @@ import { RangeControl } from './components/RangeControl';
 import { WindowControls } from './components/WindowControls';
 import { reportDesktopError } from './lib/desktop';
 import { showNativeMenu } from './lib/menu';
-import { appDisplayName, formatBytes, groupApps } from './lib/traffic';
+import { formatBytes, groupApps } from './lib/traffic';
 import {
   appKey,
   completeFlows,
@@ -38,7 +39,16 @@ import {
   type Filters,
   type UsageRow,
 } from './lib/usage';
-import { desktop, exportCsv, setRetention, startCollector, stopCollector, useMonitor } from './lib/backend';
+import {
+  desktop,
+  exportCsv,
+  openDatabaseFolder,
+  setCloseToTray,
+  setRetention,
+  startCollector,
+  stopCollector,
+  useMonitor,
+} from './lib/backend';
 import type { AppGroup, Range, TimeSelection, TimeWindow } from './lib/types';
 
 type Page = 'monitor' | 'connections' | 'history' | 'settings';
@@ -65,6 +75,14 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [about, setAbout] = useState(false);
+  const [closeToTray, setCloseToTrayState] = useState(() => {
+    try {
+      return window.localStorage.getItem('lumetally.closeToTray') !== 'false';
+    } catch {
+      return true;
+    }
+  });
+  const [copiedPath, setCopiedPath] = useState(false);
   const monitor = useMonitor(range, pausedAt, selection, filters, period);
   const captureDisabled =
     !desktop || busy || monitor.captureStatus === 'starting' || monitor.captureStatus === 'stopping';
@@ -127,24 +145,88 @@ export default function App() {
   });
 
   useEffect(() => {
+    if (!desktop) return;
+    void setCloseToTray(closeToTray).catch((error) => void reportDesktopError('settings', error));
+  }, [closeToTray]);
+
+  useEffect(() => {
+    if (!copiedPath) return;
+    const timer = setTimeout(() => setCopiedPath(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copiedPath]);
+
+  const exportRef = useRef(exportData);
+  useEffect(() => {
+    exportRef.current = exportData;
+  });
+
+  useEffect(() => {
+    function isTyping(target: EventTarget | null) {
+      return (
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        (target instanceof HTMLElement && target.isContentEditable)
+      );
+    }
+    function focusSearch() {
+      requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.filter-search input')?.focus());
+    }
     function onKey(event: KeyboardEvent) {
-      if (document.querySelector('dialog[open]')) return;
-      if (
-        event.key === '/' &&
-        !(event.target instanceof HTMLInputElement) &&
-        !(event.target instanceof HTMLTextAreaElement)
-      ) {
+      if (document.querySelector('dialog[open]') || document.querySelector(':popover-open')) return;
+      const typing = isTyping(event.target);
+      const mod = event.ctrlKey || event.metaKey;
+      if (mod && !event.altKey && event.key.toLowerCase() === 'f') {
+        if (page === 'monitor' || page === 'history') {
+          event.preventDefault();
+          setFilterOpen(true);
+          focusSearch();
+        }
+        return;
+      }
+      if (mod && event.key === ',') {
+        event.preventDefault();
+        navigate('settings');
+        return;
+      }
+      if (event.key === 'F1') {
+        event.preventDefault();
+        setAbout(true);
+        return;
+      }
+      if (mod && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'e') {
+        if (!typing && !monitor.loading && apps.length) {
+          event.preventDefault();
+          void exportRef.current();
+        }
+        return;
+      }
+      if (event.key === '/' && !typing && !mod && (page === 'monitor' || page === 'history')) {
         event.preventDefault();
         setFilterOpen(true);
+        focusSearch();
+        return;
       }
-      if (event.key === 'Escape') {
+      if (
+        event.key === ' ' &&
+        !typing &&
+        !mod &&
+        (page === 'monitor' || page === 'history') &&
+        !(event.target instanceof HTMLButtonElement) &&
+        !(event.target instanceof HTMLSelectElement) &&
+        !(event.target instanceof HTMLAnchorElement)
+      ) {
+        event.preventDefault();
+        setPausedAt(frozen ? null : monitor.windowEnd);
+        return;
+      }
+      if (event.key === 'Escape' && filterOpen) {
+        event.preventDefault();
         setFilterOpen(false);
-        setFilters({});
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [page, filterOpen, frozen, monitor.loading, monitor.windowEnd, apps.length, range, selection, filters, period]);
 
   useEffect(() => {
     if (!desktop) return;
@@ -225,6 +307,30 @@ export default function App() {
     setDimension(next);
     setFilters((previous) => ({ network: previous.network, direction: previous.direction, query: previous.query }));
   }
+  function changeCloseToTray(enabled: boolean) {
+    setCloseToTrayState(enabled);
+    try {
+      window.localStorage.setItem('lumetally.closeToTray', String(enabled));
+    } catch {
+      // Persistence is best-effort in restricted webviews.
+    }
+  }
+  async function copyDatabasePath() {
+    if (!monitor.databasePath) return;
+    try {
+      await navigator.clipboard.writeText(monitor.databasePath);
+      setCopiedPath(true);
+    } catch {
+      setCopiedPath(false);
+    }
+  }
+  async function openFolder() {
+    try {
+      await openDatabaseFolder();
+    } catch (error) {
+      void reportDesktopError('settings', error);
+    }
+  }
 
   return (
     <div className="desktop-shell">
@@ -245,8 +351,8 @@ export default function App() {
                   enabled: !captureDisabled,
                 },
                 { type: 'separator' },
-                { id: 'settings', label: 'Settings' },
-                { id: 'about', label: 'About Lumetally' },
+                { id: 'settings', label: 'Settings', accelerator: 'Ctrl+,' },
+                { id: 'about', label: 'About Lumetally', accelerator: 'F1' },
               ],
               { x: rect.left, y: rect.bottom + 2 },
             ).then((action) => {
@@ -474,40 +580,11 @@ export default function App() {
                   <span>{connections.length} TCP sockets and UDP endpoints · current snapshot</span>
                 </div>
                 <div className="connections-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Application</th>
-                        <th>PID</th>
-                        <th>Protocol</th>
-                        <th>Local endpoint</th>
-                        <th>Remote endpoint</th>
-                        <th>State</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {connections.map((row, i) => {
-                        const app = processes.find((app) => app.id === row.appId);
-                        const display =
-                          (app && monitor.applications.find((candidate) => appKey(candidate) === appKey(app))) || app;
-                        return (
-                          <tr key={`${row.appId}-${i}`}>
-                            <td>
-                              <span className="connection-app">
-                                <AppIcon name={display ? appDisplayName(display) : 'Unknown'} path={app?.path} />
-                                {appDisplayName(display ?? { name: row.appId })}
-                              </span>
-                            </td>
-                            <td>{app?.pid ?? '—'}</td>
-                            <td>{row.protocol}</td>
-                            <td>{row.localAddress}</td>
-                            <td>{row.remoteAddress}</td>
-                            <td>{row.state}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                  <ConnectionsTable
+                    connections={connections}
+                    processes={processes}
+                    applications={monitor.applications}
+                  />
                   {!connections.length && (
                     <p className="empty-message">
                       {monitor.connected ? 'No matching connections.' : 'Start monitoring to see current connections.'}
@@ -533,12 +610,22 @@ export default function App() {
                   </div>
                   <div className="setting-row">
                     <div>
-                      <h3>Background monitoring</h3>
+                      <h3>Close button minimizes to tray</h3>
                       <p>
-                        Closing the window keeps collection running in the system tray. Choose Quit Lumetally from the
-                        tray menu to exit.
+                        Closing the window keeps Lumetally and collection running in the system tray. Turn off to quit
+                        when the window is closed.
                       </p>
                     </div>
+                    <button
+                      type="button"
+                      className="switch"
+                      role="switch"
+                      aria-label="Close to tray"
+                      aria-checked={closeToTray}
+                      onClick={() => changeCloseToTray(!closeToTray)}
+                    >
+                      <span className="switch-thumb" />
+                    </button>
                   </div>
                 </section>
                 <section>
@@ -550,23 +637,37 @@ export default function App() {
                         Older records are removed automatically. Shortening retention removes older history immediately.
                       </p>
                     </div>
-                    <select
-                      aria-label="History retention"
-                      value={monitor.retentionDays}
+                    <MenuSelect
+                      label="History retention"
+                      value={String(monitor.retentionDays)}
                       disabled={!desktop}
-                      onChange={(event) => void updateRetention(Number(event.target.value))}
-                    >
-                      {[1, 7, 30, 90].map((days) => (
-                        <option key={days} value={days}>
-                          {days} {days === 1 ? 'day' : 'days'}
-                        </option>
-                      ))}
-                    </select>
+                      options={[1, 7, 30, 90].map((days) => ({
+                        value: String(days),
+                        label: `${days} ${days === 1 ? 'day' : 'days'}`,
+                      }))}
+                      onChange={(value) => void updateRetention(Number(value))}
+                    />
                   </div>
                   <div className="setting-row">
                     <div>
                       <h3>Local database</h3>
                       <p className="database-path">{monitor.databasePath || 'Available in the desktop app'}</p>
+                    </div>
+                    <div className="setting-actions">
+                      <button
+                        className="button"
+                        disabled={!desktop || !monitor.databasePath}
+                        onClick={() => void copyDatabasePath()}
+                      >
+                        {copiedPath ? 'Copied' : 'Copy path'}
+                      </button>
+                      <button
+                        className="button"
+                        disabled={!desktop || !monitor.databasePath}
+                        onClick={() => void openFolder()}
+                      >
+                        Open folder
+                      </button>
                     </div>
                   </div>
                 </section>

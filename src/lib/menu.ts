@@ -2,8 +2,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { desktop } from './desktop';
 
 export type NativeMenuItem =
-  | { type?: 'item'; id: string; label: string; enabled?: boolean }
-  | { type: 'check'; id: string; label: string; enabled?: boolean; checked?: boolean }
+  | { type?: 'item'; id: string; label: string; enabled?: boolean; accelerator?: string }
+  | { type: 'check'; id: string; label: string; enabled?: boolean; checked?: boolean; accelerator?: string }
   | { type: 'separator' }
   | { type: 'predefined'; name: 'cut' | 'copy' | 'paste' | 'selectAll' | 'undo' | 'redo' };
 

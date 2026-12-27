@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { Dashboard } from '../../src/lib/types';
 import { withCollector } from './fixtures';
+import { chooseOption } from './helpers';
 
 test('scope labels keep All totals and expose LAN, WAN and unclassified contributions', async ({ page }) => {
   await withCollector(page);
@@ -66,13 +67,13 @@ test('scope labels keep All totals and expose LAN, WAN and unclassified contribu
   await page.getByRole('button', { name: 'Filter', exact: true }).click();
   const scope = page.getByLabel('Network scope', { exact: true });
   await expect(scope).toHaveAttribute('aria-description', /same computer/);
-  await scope.selectOption('wan');
+  await chooseOption(page, 'Network scope', 'wan');
   await expect(page.locator('.scope-label')).toHaveText('WAN traffic');
   await expect(page.getByLabel('Selected traffic total', { exact: true })).toHaveText('900 B');
-  await scope.selectOption('lan');
+  await chooseOption(page, 'Network scope', 'lan');
   await expect(page.locator('.scope-label')).toHaveText('LAN traffic');
   await expect(page.getByLabel('Selected traffic total', { exact: true })).toHaveText('400 B');
-  await scope.selectOption('all');
+  await chooseOption(page, 'Network scope', 'all');
   await expect(page.getByLabel('Selected traffic total', { exact: true })).toHaveText('1.5 KB');
 });
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { DetailsPopup } from './DetailsPopup';
+import { MenuSelect } from './MenuSelect';
 import {
   calendarWindow,
   customWindow,
@@ -66,25 +67,17 @@ export function RangeControl({
           <CalendarDays size={14} />
         </button>
       )}
-      <label className="time-range">
-        <select
-          aria-label="Time range"
-          value={range}
-          onChange={(event) => {
-            const next = event.target.value as Range;
-            if (isCalendarRange(next) || next === 'custom')
-              setPicker({ kind: next, anchor: event.currentTarget.getBoundingClientRect() });
-            else onChange(next, null);
-          }}
-        >
-          {rangeOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={14} />
-      </label>
+      <MenuSelect
+        className="time-range"
+        label="Time range"
+        value={range}
+        options={rangeOptions.map((option) => ({ value: option.id, label: option.label }))}
+        onChange={(value, anchor) => {
+          const next = value as Range;
+          if (isCalendarRange(next) || next === 'custom') setPicker({ kind: next, anchor });
+          else onChange(next, null);
+        }}
+      />
       {picker && (
         <CalendarInterval
           key={picker.kind}
@@ -205,8 +198,12 @@ function CalendarInterval({
             <label className={active === 'start' ? 'active' : ''}>
               From
               <input
-                type="datetime-local"
+                type="text"
                 aria-label="Range start"
+                placeholder="YYYY-MM-DDTHH:MM"
+                pattern="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}"
+                spellCheck={false}
+                autoComplete="off"
                 value={from}
                 onFocus={() => setActive('start')}
                 onChange={(event) => setFrom(event.target.value)}
@@ -215,8 +212,12 @@ function CalendarInterval({
             <label className={active === 'end' ? 'active' : ''}>
               To
               <input
-                type="datetime-local"
+                type="text"
                 aria-label="Range end"
+                placeholder="YYYY-MM-DDTHH:MM"
+                pattern="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}"
+                spellCheck={false}
+                autoComplete="off"
                 value={to}
                 onFocus={() => setActive('end')}
                 onChange={(event) => setTo(event.target.value)}
@@ -226,7 +227,16 @@ function CalendarInterval({
         ) : (
           <label>
             Date
-            <input type="date" aria-label="Range date" value={date} onChange={(event) => setDate(event.target.value)} />
+            <input
+              type="text"
+              aria-label="Range date"
+              placeholder="YYYY-MM-DD"
+              pattern="\d{4}-\d{2}-\d{2}"
+              spellCheck={false}
+              autoComplete="off"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
           </label>
         )}
         {kind === 'calendarWeek' && <p>Weeks run Monday through Sunday.</p>}

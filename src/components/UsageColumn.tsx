@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { AppIcon, CountryFlag } from './AppIcon';
 import { formatBytes } from '../lib/traffic';
 import { showNativeMenu, type NativeMenuItem } from '../lib/menu';
+import { copyText, useRovingRows } from '../lib/roving';
 import type { UsageRow } from '../lib/usage';
 
 export function UsageColumn({
@@ -39,6 +40,30 @@ export function UsageColumn({
     { upload: 0, download: 0 },
   );
   const hiddenMaximum = Math.max(maximum, hiddenUsage.upload + hiddenUsage.download);
+
+  function openRowMenu(row: UsageRow, anchor: DOMRect, position: { x: number; y: number }) {
+    const items: NativeMenuItem[] = [{ id: 'filter', label: `Filter by ${row.label}` }];
+    if (kind === 'apps' || kind === 'hosts') items.push({ id: 'details', label: 'View details' });
+    void showNativeMenu(items, position).then((action) => {
+      if (action === 'filter') select(row);
+      else if (action === 'details') details(row, anchor);
+    });
+  }
+
+  const roving = useRovingRows<HTMLButtonElement>({
+    count: visible.length,
+    page: Math.max(1, slots - 1),
+    onCopy: (index) => {
+      const row = visible[index];
+      if (row) copyText(`${row.label}\t${formatBytes(row.upload + row.download)}`);
+    },
+    onContextMenu: (index, element) => {
+      const row = visible[index];
+      if (!row) return;
+      const rect = element.getBoundingClientRect();
+      openRowMenu(row, rect, { x: rect.left + 24, y: rect.bottom });
+    },
+  });
 
   useLayoutEffect(() => {
     const element = body.current;
@@ -77,15 +102,21 @@ export function UsageColumn({
   return (
     <section className={`usage-column ${kind}`} aria-label={title}>
       <div className="column-heading">
-        <h2>{title}</h2>
-        <button
-          className="sort-button"
-          onClick={() => setSort(sort === 'usage' ? 'name' : 'usage')}
-          title={`Sort by ${sort === 'usage' ? 'name' : 'usage'}`}
-          aria-label={`Sort ${title} by ${sort === 'usage' ? 'name' : 'usage'}`}
-        >
-          {sort === 'usage' ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
-        </button>
+        <h2>
+          <button
+            type="button"
+            className="column-sort"
+            title={`Sort by ${sort === 'usage' ? 'name' : 'usage'}`}
+            onClick={() => setSort(sort === 'usage' ? 'name' : 'usage')}
+          >
+            <span>{title}</span>
+            {sort === 'usage' ? (
+              <ChevronDown size={12} aria-hidden="true" />
+            ) : (
+              <ChevronUp size={12} aria-hidden="true" />
+            )}
+          </button>
+        </h2>
       </div>
       <div className="column-body" ref={body} data-count={rows.length}>
         <div className={`column-list ${expanded ? 'expanded' : 'collapsed'}`} id={listId}>
@@ -99,24 +130,20 @@ export function UsageColumn({
                 const rect = event.currentTarget.getBoundingClientRect();
                 const anchor =
                   event.currentTarget.querySelector<HTMLElement>('.usage-hit')?.getBoundingClientRect() ?? rect;
-                const items: NativeMenuItem[] = [{ id: 'filter', label: `Filter by ${row.label}` }];
-                if (kind === 'apps' || kind === 'hosts') items.push({ id: 'details', label: 'View details' });
-                const position = {
+                openRowMenu(row, anchor, {
                   x: event.clientX || rect.left + 24,
                   y: event.clientY || rect.top + rect.height / 2,
-                };
-                void showNativeMenu(items, position).then((action) => {
-                  if (action === 'filter') select(row);
-                  else if (action === 'details') details(row, anchor);
                 });
               }}
             >
               <button
+                {...roving.rowProps(index)}
                 className="usage-hit"
                 aria-label={
                   kind === 'apps' || kind === 'hosts' ? `View ${row.label} details` : `Filter by ${row.label}`
                 }
                 onClick={(event) => {
+                  roving.setActiveIndex(index);
                   if (kind === 'apps' || kind === 'hosts') details(row, event.currentTarget.getBoundingClientRect());
                   else select(row);
                 }}

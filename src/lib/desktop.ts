@@ -1,7 +1,7 @@
 import { invoke, isTauri } from '@tauri-apps/api/core';
 
 export const desktop = isTauri();
-type ErrorScope = 'capture' | 'export' | 'retention' | 'history-query' | 'window-controls';
+type ErrorScope = 'capture' | 'export' | 'retention' | 'history-query' | 'window-controls' | 'settings';
 
 // Success notices belong to the native operation that actually completed.
 export async function reportDesktopError(scope: ErrorScope, error: unknown) {

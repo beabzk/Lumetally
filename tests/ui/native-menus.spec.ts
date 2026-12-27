@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import pkg from '../../package.json' with { type: 'json' };
 import { withCollector } from './fixtures';
+import { chooseOption } from './helpers';
 
 interface MenuRequest {
   token: string;
@@ -34,6 +35,8 @@ test('application menu opens a native popup and navigates', async ({ page }) => 
   ]);
   expect(request.items[0]).toMatchObject({ type: 'item', id: 'capture', enabled: true });
   expect(request.items[1]).toEqual({ type: 'separator' });
+  expect(request.items[2]).toMatchObject({ label: 'Settings', accelerator: 'Ctrl+,' });
+  expect(request.items[3]).toMatchObject({ label: 'About Lumetally', accelerator: 'F1' });
   expect(request.y).toBeGreaterThan(20);
 
   await chooseNextMenu(page, 'about');
@@ -152,18 +155,18 @@ test('graph scale popover light-dismisses and toggles from its trigger', async (
 test('calendar popup light-dismisses without changing the range', async ({ page }) => {
   await withCollector(page);
   await page.goto('/');
-  await page.getByLabel('Time range').selectOption('calendarDay');
+  await chooseOption(page, 'Time range', 'calendarDay');
   const picker = page.getByRole('dialog', { name: 'Day', exact: true });
   await expect(picker).toBeVisible();
   await page.mouse.click(700, 70);
   await expect(picker).toHaveCount(0);
-  await expect(page.getByLabel('Time range')).toHaveValue('five');
+  await expect(page.getByLabel('Time range')).toHaveAttribute('data-value', 'five');
 
-  await page.getByLabel('Time range').selectOption('calendarDay');
+  await chooseOption(page, 'Time range', 'calendarDay');
   await expect(picker).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(picker).toHaveCount(0);
-  await expect(page.getByLabel('Time range')).toHaveValue('five');
+  await expect(page.getByLabel('Time range')).toHaveAttribute('data-value', 'five');
 });
 
 test('browser context menus are suppressed and text inputs use a native edit menu', async ({ page }) => {
