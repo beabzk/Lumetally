@@ -20,6 +20,12 @@ export const networkScopes = {
 } as const;
 export type TrafficDirection = 'both' | 'incoming' | 'outgoing';
 export type FilterDimension = 'apps' | 'publishers' | 'services' | 'countries';
+export const facetKeys = {
+  apps: 'app',
+  publishers: 'publisher',
+  services: 'service',
+  countries: 'country',
+} as const satisfies Record<FilterDimension, keyof Filters>;
 export interface Filters {
   app?: string;
   host?: string;
@@ -192,6 +198,7 @@ export function summarize(flows: Flow[], direction: TrafficDirection = 'both') {
     unknown,
   };
 }
+export type UsageSummary = ReturnType<typeof summarize>;
 export function selectionBounds(start: number, end: number, handles: [number, number]): TimeSelection {
   const [low, high] = handles.map((value) => Math.max(0, Math.min(100, value))).sort((a, b) => a - b);
   return {

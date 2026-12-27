@@ -82,7 +82,8 @@ export interface TimeWindow {
   start: number;
   end: number;
 }
-export type Page = 'overview' | 'applications' | 'connections' | 'history' | 'settings';
+export type Page = 'monitor' | 'connections' | 'history' | 'settings';
+export type UsageView = 'usage' | 'graph';
 export interface Rates {
   upload: number;
   download: number;
