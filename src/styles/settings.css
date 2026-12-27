@@ -1,0 +1,117 @@
+.settings-content {
+  overflow: auto;
+}
+.settings-page {
+  max-width: 1000px;
+  margin: 20px auto 40px;
+  padding: 0 30px;
+}
+.settings-page h1 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 25px;
+}
+.settings-page section {
+  margin-bottom: 28px;
+}
+.settings-page section > h2 {
+  font-size: 16px;
+  color: #999;
+  font-weight: 600;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #454545;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 17px 0;
+  border-bottom: 1px solid #333;
+}
+.setting-row h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.setting-row p {
+  font-size: 13px;
+  color: #999;
+  line-height: 1.6;
+  max-width: 700px;
+}
+.button,
+.setting-row .menu-select {
+  background: #464646;
+  border: 1px solid #626262;
+  border-radius: 3px;
+  padding: 6px 17px;
+  white-space: nowrap;
+}
+.button:hover,
+.setting-row .menu-select:hover:not(:disabled) {
+  background: #535353;
+}
+.setting-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.switch {
+  width: 40px;
+  height: 20px;
+  border-radius: 10px;
+  background: #5a5a5a;
+  border: 1px solid #6c6c6c;
+  position: relative;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.12s ease;
+}
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ccc;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease;
+}
+.switch[aria-checked='true'] {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.switch[aria-checked='true'] .switch-thumb {
+  transform: translateX(20px);
+  background: #fff;
+}
+.database-path {
+  user-select: all;
+  overflow-wrap: anywhere;
+  font-family: 'Cascadia Mono', Consolas, monospace;
+  font-size: 11px;
+}
+.diagnostics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 50px;
+  padding: 18px 0;
+}
+.diagnostics > span {
+  display: flex;
+  justify-content: space-between;
+  color: #aaa;
+}
+.diagnostics b {
+  color: #ddd;
+  font-weight: 400;
+}
+.setting-note {
+  font-size: 13px;
+  color: #8f8f8f;
+  line-height: 1.7;
+}

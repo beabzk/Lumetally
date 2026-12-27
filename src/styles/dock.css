@@ -1,0 +1,129 @@
+.traffic-dock {
+  flex-shrink: 0;
+  background: var(--summary);
+  border-top: 1px solid #202020;
+  padding: 0 24px;
+}
+.network-summary {
+  height: 84.8px;
+  display: flex;
+  align-items: center;
+  gap: 29.6px;
+}
+.transfer-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 350.4px;
+  flex-shrink: 0;
+  height: 56px;
+  padding: 0 24px 0 18.4px;
+  border-right: 1px solid rgba(255, 255, 255, 0.15);
+}
+.direction-total {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 60px;
+  padding-bottom: 4px;
+}
+.direction-total strong {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.direction-total > span {
+  font-size: 12px;
+  color: #b2bfd0;
+  white-space: nowrap;
+}
+.direction-total > svg {
+  position: absolute;
+  right: -10px;
+  top: 14px;
+}
+.upload-total > svg {
+  left: -28px;
+  right: auto;
+}
+.total-gauge {
+  position: relative;
+  width: 110.4px;
+  height: 64px;
+  flex-shrink: 0;
+}
+.total-gauge > svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 7;
+}
+.gauge-track {
+  stroke: #454545;
+}
+.gauge-download {
+  stroke: var(--down);
+}
+.gauge-upload {
+  stroke: var(--up);
+}
+.total-gauge > div {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.total-gauge > div > svg {
+  color: #9c9c9c;
+}
+.total-gauge strong {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.down-text {
+  color: var(--down);
+}
+.up-text {
+  color: var(--up);
+}
+.network-bars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11.2px;
+  padding-right: 8.8px;
+}
+.network-bars > div {
+  display: flex;
+  gap: 14.4px;
+  align-items: center;
+}
+.network-bars > div > span {
+  width: 28px;
+  color: #b1b9c2;
+}
+.network-bars strong {
+  width: 60px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.network-bar {
+  flex: 1;
+  display: flex;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.network-unclassified {
+  font-size: 11px;
+  color: #999;
+  margin-top: -8px;
+}

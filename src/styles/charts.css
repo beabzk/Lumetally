@@ -1,0 +1,344 @@
+.traffic-chart {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+.traffic-chart.timeline {
+  height: 72px;
+}
+.plot-area {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.timeline .plot-area {
+  background: var(--summary);
+  height: 100%;
+}
+.plot-area > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.timeline .plot-area > svg {
+  height: 27.2px;
+  margin-top: 2.4px;
+  border: 1px solid #404040;
+  background: var(--plot);
+}
+.download-area,
+.upload-area {
+  opacity: 1;
+  stroke: none;
+}
+.overview-mask {
+  fill: #000;
+  fill-opacity: 0.28;
+  pointer-events: none;
+}
+.download-line {
+  stroke: var(--down);
+  fill: none;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.upload-line {
+  stroke: var(--up);
+  fill: none;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.graph-grid {
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.crosshair {
+  stroke: #b8b8b8;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+.time-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 4.8px 21.6px 4px;
+  height: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.selection-track {
+  position: absolute;
+  height: 16px;
+  top: 50.4px;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent 5.2px, #373737 5.2px, #373737 10.8px, transparent 10.8px);
+}
+.selection-fill {
+  position: absolute;
+  height: 5.6px;
+  top: 5.2px;
+  background: #484848;
+}
+.selection-track input {
+  position: absolute;
+  appearance: none;
+  width: 100%;
+  margin: 0;
+  height: 16px;
+  top: 0;
+  left: 0;
+  background: none;
+  pointer-events: none;
+  outline: none;
+}
+.selection-track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #737373;
+  border: 1px solid #242424;
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+.selection-track input::-webkit-slider-thumb:hover {
+  background: #7c7c7c;
+}
+.selection-track input::-webkit-slider-thumb:active {
+  background: #656565;
+}
+.selection-track input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--blue);
+}
+.graph-tooltip {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  background: rgba(16, 16, 16, 0.82);
+  padding: 6px 9px;
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: 0 2px 10px #0005;
+}
+.graph-tooltip small {
+  color: var(--muted);
+}
+.graph-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.graph-heading {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 8px 0 16px;
+}
+.graph-heading h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #aaa;
+}
+.graph-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #b2b2b2;
+}
+.graph-heading > small {
+  margin-left: auto;
+  color: #888;
+}
+.download-key,
+.upload-key {
+  width: 12px;
+  height: 3px;
+  background: var(--down);
+}
+.upload-key {
+  background: var(--up);
+  margin-left: 10px;
+}
+.traffic-chart.large {
+  flex: 1;
+  min-height: 100px;
+  padding-top: 16px;
+  padding-bottom: 28px;
+}
+.large .plot-area {
+  height: 100%;
+}
+.large .plot-area > svg {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.graph-control-row {
+  position: absolute;
+  left: 9px;
+  right: 16px;
+  top: 0;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 4;
+}
+.graph-top-rule {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  flex: 1;
+}
+.graph-scale-control {
+  position: relative;
+}
+.graph-scale-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  color: var(--muted);
+}
+.graph-maximum {
+  font-size: 14px;
+  font-weight: 400;
+}
+.scale-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 198px;
+  background: var(--list-light);
+  border: 1px solid #242424;
+  border-radius: 6px;
+  padding: 13px 12px;
+  box-shadow: 0 2px 10px #0005;
+  color: var(--text);
+}
+.scale-popup:before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--list-light);
+  transform: rotate(45deg);
+}
+.scale-popup > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.scale-popup input[type='checkbox'] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #606060;
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.scale-popup input[type='checkbox']:checked {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.scale-popup input[type='checkbox']:checked:after {
+  content: '✓';
+  color: #333;
+  font-size: 16px;
+  font-weight: 700;
+}
+.scale-popup p {
+  margin: 9px 0 4px 28px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.scale-popup small {
+  display: block;
+  margin: 9px 0 0 28px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.manual-scale {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 0 28px;
+}
+.manual-scale input,
+.manual-scale .menu-select {
+  min-width: 0;
+  height: 24px;
+  background: #2b2b2b;
+  border: 1px solid #555;
+  border-radius: 2px;
+  padding: 0 4px;
+}
+.manual-scale input {
+  width: 76px;
+}
+.manual-scale .menu-select {
+  width: 58px;
+  gap: 2px;
+}
+.manual-scale .menu-select > svg {
+  width: 12px;
+  height: 12px;
+}
+.graph-scale {
+  width: 90px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 13px;
+  text-align: right;
+  color: #939393;
+  font-size: 11px;
+}
+.large .time-ticks {
+  height: 28px;
+  border: 0;
+  padding: 7px 21.6px;
+}
+.graph-empty {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 45%;
+  text-align: center;
+  color: #808080;
+}
+.graph-apps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 20px 0 0;
+}
+.graph-apps > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 3px;
+  border: 1px solid #424242;
+  font-size: 12px;
+}
+.graph-apps > button > span {
+  color: #929292;
+}
+.graph-apps .app-icon {
+  width: 16px;
+  height: 16px;
+}

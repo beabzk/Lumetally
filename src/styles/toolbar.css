@@ -1,0 +1,136 @@
+.toolbar {
+  height: var(--toolbar-height);
+  background: var(--canvas);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 9px;
+  position: relative;
+}
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1;
+}
+.pill-button,
+.time-range {
+  height: 28px;
+  border: 1px solid var(--button-border);
+  background: var(--button);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.pill-button:hover,
+.icon-button.round:hover,
+.time-range:hover {
+  background: var(--button-hover);
+}
+.pill-button:active,
+.icon-button.round:active {
+  background: var(--button-pressed);
+}
+.pill-button.active {
+  border-color: #6586a7;
+  background: #3d4954;
+}
+.filter-count {
+  font-size: 11px;
+  border-radius: 10px;
+  background: #659acf;
+  padding: 0 5px;
+  color: white;
+}
+.scope-label {
+  color: #999;
+  font-size: 12px;
+}
+.view-switch {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  background: var(--button);
+  border: 1px solid var(--button-border);
+  border-radius: 18px;
+  height: 28px;
+  overflow: hidden;
+}
+.view-switch > button {
+  width: 41px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #c4c4c4;
+}
+.view-switch > button > svg {
+  width: 23px;
+  height: 16px;
+}
+.view-switch > button.active {
+  background: var(--blue);
+  color: white;
+}
+.view-switch > button:hover:not(.active) {
+  background: #555;
+}
+.icon-button {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #bbb;
+  flex-shrink: 0;
+}
+.icon-button:hover {
+  color: white;
+  background: #ffffff0c;
+}
+.icon-button.round {
+  border: 1px solid var(--button-border);
+  background: var(--button);
+  border-radius: 18px;
+  width: 34px;
+  height: 28px;
+}
+.capture-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #a7a7a7;
+  padding: 5px 3px;
+}
+.capture-control:hover {
+  color: var(--blue);
+}
+.capture-control > svg {
+  color: var(--down);
+}
+.time-range {
+  padding: 0 10px 0 14px;
+  gap: 9px;
+  min-width: 112px;
+  justify-content: space-between;
+}
+.time-range .menu-select-label {
+  min-width: 80px;
+  text-align: left;
+}
+.range-control {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.period-nav {
+  width: 21px;
+  height: 24px;
+}

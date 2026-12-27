@@ -1,0 +1,404 @@
+.detail-dialog {
+  width: 620px;
+  max-width: calc(100vw - 40px);
+  max-height: 85vh;
+  padding: 0;
+  background: #2b2b2b;
+  color: var(--text);
+  border: 1px solid #666;
+  border-radius: 4px;
+  box-shadow: 0 16px 70px #0009;
+}
+.detail-dialog::backdrop {
+  background: #0007;
+}
+.dialog-title {
+  background: #353535;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid #454545;
+}
+.dialog-title h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.dialog-title > .icon-button {
+  margin-left: auto;
+}
+.dialog-body {
+  padding: 20px;
+}
+.detail-totals {
+  display: flex;
+  gap: 40px;
+  border-bottom: 1px solid #444;
+  padding-bottom: 18px;
+}
+.detail-totals > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #aaa;
+}
+.detail-totals strong {
+  font-size: 18px;
+  font-weight: 400;
+  color: #ddd;
+}
+.detail-totals i {
+  font-style: normal;
+  font-size: 20px;
+}
+.dialog-body dl {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 10px;
+  margin: 20px 0;
+}
+.dialog-body dt {
+  color: #999;
+}
+.dialog-body dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.dialog-body h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #aaa;
+  margin: 22px 0 12px;
+}
+.detail-hosts {
+  max-height: 240px;
+  overflow: auto;
+}
+.detail-hosts > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  border-bottom: 1px solid #363636;
+}
+.detail-hosts > div > span:not(.country-flag) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.detail-hosts small {
+  display: block;
+  font-size: 11px;
+  color: #919191;
+  margin-top: 3px;
+}
+.detail-hosts b {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.detail-hosts p,
+.muted {
+  color: #888;
+  font-size: 13px;
+}
+.dialog-footer {
+  padding: 10px 15px;
+  background: #303030;
+  border-top: 1px solid #414141;
+  display: flex;
+  justify-content: flex-end;
+}
+.about-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.32);
+}
+.about-dialog {
+  width: 440px;
+  max-width: calc(100vw - 48px);
+  padding: 24px;
+  background: #2b2b2b;
+  color: var(--text);
+  border: 1px solid #3f3f3f;
+  border-radius: 8px;
+  box-shadow:
+    0 32px 64px rgba(0, 0, 0, 0.56),
+    0 2px 21px rgba(0, 0, 0, 0.55);
+}
+.about-dialog h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+.about-dialog h2 small {
+  font-size: 14px;
+  color: #999;
+}
+.about-dialog p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #aaa;
+  margin-bottom: 15px;
+}
+.details-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: 40;
+  width: 435px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 16px);
+  padding: 0;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  background: #393938;
+  color: var(--text);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  overflow: visible;
+  font-size: 12px;
+}
+.popup-header {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  background: #414141;
+  border-bottom: 1px solid #303030;
+  border-radius: 7px 7px 0 0;
+}
+.popup-header h2 {
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.popup-header > .icon-button {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+}
+.popup-header .app-icon {
+  width: 14px;
+  height: 14px;
+}
+.popup-tabs {
+  display: flex;
+  align-self: stretch;
+  margin-left: auto;
+}
+.popup-tabs button {
+  font-size: 11px;
+  padding: 0 6px;
+  border-bottom: 2px solid transparent;
+  color: rgba(255, 255, 255, 0.64);
+}
+.popup-tabs button[aria-selected='true'] {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+}
+.popup-tabs button:hover {
+  background: #ffffff08;
+}
+.popup-info {
+  padding: 11px 10px 8px;
+}
+.popup-info dl {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+.popup-info dt {
+  color: var(--muted);
+}
+.popup-info dd {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+.popup-info dd > .up-text {
+  margin-left: 18px;
+}
+.popup-info dd.host-names {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-height: 70px;
+  overflow: auto;
+}
+.popup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #303030;
+  margin-top: 11px;
+  padding-top: 7px;
+  color: rgba(255, 255, 255, 0.64);
+}
+.popup-actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+.popup-actions button:hover {
+  background: #ffffff0c;
+}
+.popup-table-panel {
+  min-height: 145px;
+  max-height: min(300px, calc(100vh - 110px));
+  overflow: auto;
+}
+.popup-table-panel table {
+  font-size: 12px;
+}
+.popup-table-panel th {
+  padding: 6px 10px;
+  background: #333;
+  border-bottom: 1px solid #292929;
+}
+.popup-table-panel td {
+  padding: 6px 10px;
+  border: 0;
+}
+.popup-table-panel th:not(:first-child),
+.popup-table-panel td:not(:first-child) {
+  text-align: right;
+}
+.popup-table-panel tbody tr:nth-child(even) {
+  background: #363635;
+}
+.popup-host {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.popup-host > span:not(.country-flag):not(.app-icon) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+.popup-host small {
+  display: block;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.36);
+  margin-top: 2px;
+}
+.popup-empty {
+  padding: 20px 10px;
+  color: var(--muted);
+}
+.calendar-popup {
+  width: 272px;
+  background: var(--list-light);
+  padding: 7px;
+  border-radius: 2px;
+}
+.calendar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 3px 8px;
+}
+.calendar-heading strong {
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+}
+.calendar-grid {
+  width: 100%;
+}
+.calendar-weekdays,
+.calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.calendar-weekdays span {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 7px 0;
+}
+.calendar-week button {
+  width: 100%;
+  height: 30px;
+  border-radius: 1px;
+  font-size: 12px;
+}
+.calendar-week button.outside {
+  color: rgba(255, 255, 255, 0.2);
+}
+.calendar-week button.today {
+  color: var(--blue);
+}
+.calendar-week button.selected {
+  background: #356ca3;
+  color: white;
+}
+.calendar-week button:hover:not(:disabled) {
+  background: #47525d;
+}
+.calendar-week button:disabled {
+  color: rgba(255, 255, 255, 0.2);
+  background: #414140;
+  opacity: 1;
+}
+.calendar-fields {
+  border-top: 1px solid #303030;
+  margin-top: 8px;
+  padding: 8px 4px 0;
+}
+.calendar-fields label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  margin: 0 0 7px;
+}
+.calendar-fields label.active {
+  color: var(--blue);
+}
+.calendar-fields input {
+  min-width: 0;
+  width: 196px;
+  border: 1px solid #555;
+  border-radius: 2px;
+  background: #2b2b2b;
+  padding: 4px;
+  font-size: 12px;
+  color: var(--text);
+}
+.calendar-fields p {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
+.calendar-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 4px 3px;
+}
+.calendar-actions .button {
+  font-size: 12px;
+  padding: 5px 14px;
+}
+.calendar-actions .primary {
+  border-color: #356ca3;
+  background: #356ca3;
+}
