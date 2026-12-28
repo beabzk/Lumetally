@@ -31,7 +31,8 @@ Automated tests cover accounting, history, DNS helpers, state/geometry logic and
 ## DNS enrichment
 
 - During a new capture, confirm ordinary Windows DNS answers (for example a domain resolved by a browser using system DNS) name the corresponding host.
-- Confirm a public IP without observed DNS answers falls back to reverse DNS (PTR) when one exists.
+- Resolve a domain before starting monitoring while its answer remains in `Get-DnsClientCache`, start monitoring, and confirm the cached name appears without sending a new DNS query.
+- Confirm a public IP without observed DNS answers or a local cache entry falls back to reverse DNS (PTR) when one exists.
 - Confirm names persist for long-lived connections within the selected interval and do not leak future answers into older selections.
 - Confirm browser-internal DNS-over-HTTPS names are not invented and older captures are not backfilled.
 - Stop and Quit while PTR lookups are pending; confirm clean shutdown.

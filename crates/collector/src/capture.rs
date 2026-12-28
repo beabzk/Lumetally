@@ -325,10 +325,16 @@ pub fn run() -> Result<()> {
             frame.sequence += 1;
             frame.timestamp = now_ms();
             frame.apps = ledger.apps();
-            frame.flows = flow_ledger.flows();
+            let flows = flow_ledger.flows();
+            let endpoints: std::collections::HashSet<std::net::IpAddr> = flows
+                .iter()
+                .filter_map(|flow| flow.remote_ip.parse::<std::net::IpAddr>().ok())
+                .map(super::dns::canonical_ip)
+                .collect();
+            frame.flows = flows;
             frame.dns = dns
                 .as_ref()
-                .map(|dns| dns.snapshot(frame.timestamp))
+                .map(|dns| dns.snapshot(frame.timestamp, &endpoints))
                 .unwrap_or_default();
             // Include idle processes with open sockets, not just traffic senders.
             frame.connections = sockets(&mut cache);

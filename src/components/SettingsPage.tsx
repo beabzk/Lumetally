@@ -144,10 +144,11 @@ export function SettingsPage({
           counts may differ from ISP totals.
         </p>
         <p className="setting-note">
-          Hostnames prefer observed Windows DNS answers (saved with new history), with reverse DNS (PTR) as fallback.
-          Names are best-effort IP metadata, not proof of a visited site; older captures and browser-internal
-          DNS-over-HTTPS may have no observed names. Countries are approximate server locations from the bundled
-          server-country database (PDDL). Traffic types are inferred from remote ports.
+          Hostnames prefer observed Windows DNS answers (live events or entries already present in the local DNS cache
+          at capture start, saved with new history), with reverse DNS (PTR) as fallback. Names are best-effort IP
+          metadata, not proof of a visited site; older captures and browser-internal DNS-over-HTTPS may have no observed
+          names. Countries are approximate server locations from the bundled server-country database (PDDL). Traffic
+          types are inferred from remote ports.
         </p>
       </section>
     </div>
