@@ -192,8 +192,8 @@ importers:
         specifier: ^2.9.0
         version: 2.9.0
       flag-icons:
-        specifier: ^7.9.0
-        version: 7.9.0
+        specifier: ^7.10.0
+        version: 7.10.0
       lucide-react:
         specifier: ^1.96.0
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
@@ -1053,8 +1053,8 @@ packages:
       picomatch:
         optional: true
 
-  flag-icons@7.9.0:
-    resolution: {integrity: sha512-xI+DWCqwN7gDPcy9at1KzCOge0u3hIXKLEGmS81HYX62Vt5UCnIcp79OEWR+Y82ph8qdxags+llZfJPoEOuwRg==}
+  flag-icons@7.10.0:
+    resolution: {integrity: sha512-U/L79AtPhg4xHqHJT/wdqk/IZ946opcWxmEjH1c6qLuDxKy5ki8MUp13aR0Ue9rRe/t4sqR+wcnzdTrPftJmJg==}
 
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
@@ -1961,7 +1961,7 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  flag-icons@7.9.0: {}
+  flag-icons@7.10.0: {}
 
   fsevents@2.3.3:
     optional: true
